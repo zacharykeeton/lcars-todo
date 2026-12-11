@@ -1,11 +1,14 @@
 {
   "name": "lcars-todo",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "node dev.mjs",
     "dev:lan": "node dev.mjs --lan",
     "demo": "node dev.mjs --demo",
     "design": "node tools/design-ref.mjs",
-    "import": "node tools/import-export.mjs"
+    "import": "node tools/import-export.mjs",
+    "test": "node --test",
+    "check": "node tools/check.mjs"
   }
 }

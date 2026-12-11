@@ -84,6 +84,8 @@ export const store = {
     es.onopen = () => { if (opened) pull(); opened = true; }; // reconnected: announcements may have been missed
     document.addEventListener('visibilitychange', () => { if (!document.hidden) pull(); }); // phones pause background tabs
   },
+  // Tools and tests (tools/headless.mjs): start from this copy instead of fetching one.
+  use(d) { doc = { data: d?.data ?? null, autoCfg: d?.autoCfg || {} }; rev = d?.rev ?? 0; },
   data: () => doc.data,
   autoCfg: () => doc.autoCfg || {},
   save(data) { doc = { ...doc, data }; inflight ? (dirty = true) : flush(); },

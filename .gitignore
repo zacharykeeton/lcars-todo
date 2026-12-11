@@ -1,0 +1,11 @@
+# Zach's real task list, its backups and the demo copy
+data/
+# The export from the design prototype (real tasks)
+design_data/
+# Design-tool leftovers that hold personal screenshots and old task lists
+design/uploads/
+design/scraps/
+design/files/
+design/.thumbnail
+*.zip
+node_modules/

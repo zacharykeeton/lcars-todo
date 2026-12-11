@@ -1,0 +1,11 @@
+{
+  "name": "lcars-todo",
+  "private": true,
+  "scripts": {
+    "dev": "node dev.mjs",
+    "dev:lan": "node dev.mjs --lan",
+    "demo": "node dev.mjs --demo",
+    "design": "node tools/design-ref.mjs",
+    "import": "node tools/import-export.mjs"
+  }
+}

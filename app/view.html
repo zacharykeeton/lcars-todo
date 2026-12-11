@@ -1,0 +1,798 @@
+<div style="padding:{{ rootPad }};display:flex;flex-direction:column;gap:6px;height:{{ rootH }};box-sizing:border-box;overflow:{{ rootOverflow }}">
+  <sc-if value="{{ phone }}" hint-placeholder-val="{{ false }}">
+  <div style="flex:none;display:flex;align-items:stretch;gap:5px;height:44px">
+    <button onClick="{{ goToday }}" style="flex:none;width:72px;box-sizing:border-box;padding:0 10px 5px;display:flex;align-items:flex-end;justify-content:flex-end;border:none;border-radius:22px 0 0 22px;background:#FF9966;color:#000000;cursor:pointer;font:600 15px 'Antonio',sans-serif;letter-spacing:.04em" style-active="filter:brightness(1.15)">Today</button>
+    <div data-lc="title" style="flex:1;min-width:0;display:flex;align-items:center;justify-content:flex-end;padding-right:6px;overflow:hidden;font:700 28px/1 'Antonio',sans-serif;letter-spacing:.02em;color:#FF9900;white-space:nowrap">{{ phTitle }}</div>
+    <button onClick="{{ toggleMore }}" style="flex:none;width:64px;box-sizing:border-box;padding:0 12px 5px 8px;display:flex;align-items:flex-end;border:none;border-radius:0 22px 22px 0;background:#FF9900;color:#000000;cursor:pointer;font:600 15px 'Antonio',sans-serif;letter-spacing:.04em" style-active="filter:brightness(1.15)">More</button>
+  </div>
+  <div ref="{{ phStripRef }}" style="flex:none;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px">
+    <sc-for list="{{ week }}" as="c" hint-placeholder-count="7">
+      <button onClick="{{ c.go }}" style="min-width:0;height:48px;box-sizing:border-box;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:2px {{ c.borderStyle }} {{ c.border }};border-radius:0;background:{{ c.bg }};color:{{ c.color }};cursor:pointer">
+        <span style="font:600 12px/1 'Antonio',sans-serif;letter-spacing:.06em">{{ c.wd }}</span>
+        <span style="font:700 21px/1 'Antonio',sans-serif;text-decoration:{{ c.deco }};text-underline-offset:3px;text-decoration-thickness:2px">{{ c.num }}</span>
+      </button>
+    </sc-for>
+  </div>
+  <div style="flex:none;height:10px;display:flex;gap:5px"><div style="flex:1;background:#FF9900"></div><div style="width:50px;background:#CC99CC"></div><div style="width:22%;background:#9999CC"></div><div style="width:24px;background:#FF9966"></div></div>
+  </sc-if>
+  <sc-if value="{{ showMini }}" hint-placeholder-val="{{ false }}">
+  <div ref="{{ miniRef }}" style="flex:none;height:44px;display:flex;align-items:stretch;gap:5px">
+    <div style="flex:none;width:170px;display:flex;gap:5px">
+      <button onClick="{{ prevWeek }}" title="Previous week" style="flex:1;min-width:0;padding:0 8px 4px;display:flex;align-items:flex-end;justify-content:flex-end;border:none;border-radius:22px 0 0 22px;background:#CC99CC;color:#000000;cursor:pointer;font:600 15px 'Antonio',sans-serif;letter-spacing:.04em" style-hover="filter:brightness(1.15)">Prev</button>
+      <button onClick="{{ goToday }}" style="flex:1;min-width:0;padding:0 8px 4px;display:flex;align-items:flex-end;justify-content:flex-end;border:none;background:#FF9966;color:#000000;cursor:pointer;font:600 15px 'Antonio',sans-serif;letter-spacing:.04em" style-hover="filter:brightness(1.15)">Today</button>
+      <button onClick="{{ nextWeek }}" title="Next week" style="flex:1;min-width:0;padding:0 8px 4px;display:flex;align-items:flex-end;justify-content:flex-end;border:none;background:#9999CC;color:#000000;cursor:pointer;font:600 15px 'Antonio',sans-serif;letter-spacing:.04em" style-hover="filter:brightness(1.15)">Next</button>
+    </div>
+    <div ref="{{ miniStripRef }}" style="flex:1;min-width:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px">
+      <sc-for list="{{ week }}" as="c" hint-placeholder-count="7">
+        <button onClick="{{ c.go }}" style="min-width:0;display:flex;justify-content:space-between;align-items:center;gap:4px;padding:0 8px;border:2px {{ c.borderStyle }} {{ c.border }};border-radius:0;background:{{ c.bg }};color:{{ c.color }};cursor:pointer" style-hover="filter:brightness(1.12)">
+          <span style="font:600 13px 'Antonio',sans-serif;letter-spacing:.04em">{{ c.wd }}</span>
+          <span style="font:700 20px/1 'Antonio',sans-serif;text-decoration:{{ c.deco }};text-underline-offset:3px;text-decoration-thickness:2px">{{ c.num }}</span>
+        </button>
+      </sc-for>
+    </div>
+    <button onClick="{{ expandHead }}" title="Expand header" style="flex:none;display:flex;align-items:center;gap:10px;padding:0 0 0 12px;border:none;background:#000000;color:#FF9900;cursor:pointer">
+      <span data-lc="title" style="overflow:hidden;text-align:right;font:700 28px/1 'Antonio',sans-serif;letter-spacing:.02em;font-variant-numeric:tabular-nums;white-space:nowrap">{{ dayTitle }}</span>
+      <span style="align-self:stretch;padding:0 14px 4px 10px;display:flex;align-items:flex-end;background:#FF9900;color:#000000;border-radius:0 22px 22px 0;font:600 15px 'Antonio',sans-serif;letter-spacing:.04em" style-hover="filter:brightness(1.15)">Expand</span>
+    </button>
+  </div>
+  </sc-if>
+  <header style="flex:none;display:{{ headDisplay }};align-items:stretch">
+    <div style="flex:none;width:170px;display:flex;flex-direction:column;gap:5px">
+      <button onClick="{{ prevWeek }}" style="height:44px;box-sizing:border-box;padding:0 12px 5px;display:flex;align-items:flex-end;justify-content:flex-end;border:none;border-radius:0;color:#000000;font:600 16px 'Antonio',sans-serif;letter-spacing:.04em;cursor:pointer;text-align:right;background:#CC99CC" style-hover="filter:brightness(1.15)">Prev week</button>
+      <button onClick="{{ goToday }}" style="height:44px;box-sizing:border-box;padding:0 12px 5px;display:flex;align-items:flex-end;justify-content:flex-end;border:none;border-radius:0;color:#000000;font:600 16px 'Antonio',sans-serif;letter-spacing:.04em;cursor:pointer;text-align:right;background:#FF9966" style-hover="filter:brightness(1.15)">Today</button>
+      <button onClick="{{ nextWeek }}" style="height:44px;box-sizing:border-box;padding:0 12px 5px;display:flex;align-items:flex-end;justify-content:flex-end;border:none;border-radius:0;color:#000000;font:600 16px 'Antonio',sans-serif;letter-spacing:.04em;cursor:pointer;text-align:right;background:#9999CC" style-hover="filter:brightness(1.15)">Next week</button>
+      <button onClick="{{ toggleHide }}" style="height:44px;box-sizing:border-box;padding:0 12px 5px;display:flex;align-items:flex-end;justify-content:flex-end;border:none;border-radius:0;color:#000000;font:600 16px 'Antonio',sans-serif;letter-spacing:.04em;cursor:pointer;text-align:right;background:{{ hideBg }}" style-hover="filter:brightness(1.15)">{{ hideLabel }}</button>
+      <button onClick="{{ collapseHead }}" title="Collapse header to one row" style="flex:1;min-height:40px;box-sizing:border-box;padding:0 12px 8px;display:flex;align-items:flex-end;justify-content:flex-end;border:none;border-radius:0 0 0 44px;background:#FF9900;color:#000000;cursor:pointer;font:600 16px 'Antonio',sans-serif;letter-spacing:.04em" style-hover="filter:brightness(1.15)">Compact</button>
+    </div>
+    <div style="flex:1;min-width:0;position:relative;display:flex;flex-direction:column">
+      <div style="flex:1;display:flex;flex-direction:column;gap:14px;padding:0 0 24px 34px">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px 16px">
+          <div style="display:flex;flex-direction:column;gap:2px;font:400 16px 'Antonio',sans-serif;letter-spacing:.08em;color:#FFCC99">
+            <span data-lc="stat" style="font-variant-numeric:tabular-nums">Stardate {{ stardate }}</span>
+            <span data-lc="stat" style="font-variant-numeric:tabular-nums">{{ doneLabel }} · {{ spanLabel }}</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px">
+            <sc-if value="{{ hasRel }}" hint-placeholder-val="{{ true }}"><span data-lc="rel" style="padding:3px 12px;border-radius:999px;background:#FF9966;color:#000000;font:700 15px 'Antonio',sans-serif;letter-spacing:.06em">{{ relLabel }}</span></sc-if>
+            <h1 data-lc="title" style="margin:0;font:700 52px/0.9 'Antonio',sans-serif;letter-spacing:.02em;color:#FF9900;text-align:right">{{ dayTitle }}</h1>
+          </div>
+        </div>
+        <div ref="{{ stripRef }}" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px">
+          <sc-for list="{{ week }}" as="c" hint-placeholder-count="7">
+            <button onClick="{{ c.go }}" style="min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:6px 10px 8px;border:2px {{ c.borderStyle }} {{ c.border }};border-radius:0;background:{{ c.bg }};color:{{ c.color }};cursor:pointer;text-align:left" style-hover="filter:brightness(1.12)">
+              <span style="display:flex;justify-content:space-between;align-items:baseline;gap:4px">
+                <span style="font:600 14px 'Antonio',sans-serif;letter-spacing:.04em">{{ c.wd }}</span>
+                <span style="font:700 26px/1 'Antonio',sans-serif;text-decoration:{{ c.deco }};text-underline-offset:4px;text-decoration-thickness:2px">{{ c.num }}</span>
+              </span>
+              <span style="height:5px;background:{{ c.track }};display:flex"><span style="width:{{ c.barW }};background:{{ c.bar }}"></span></span>
+              <span style="font:600 13px 'Antonio',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ c.meta }}</span>
+            </button>
+          </sc-for>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:4px 16px;font:400 13px 'Antonio',sans-serif;letter-spacing:.06em;color:#9999CC">
+          <span>Drag · reorder / drop on a day or projects</span>
+          <span>⇧ Drag · {{ dragHint }}</span>
+          <span>⇧⌥ Drag · {{ altHint }}</span>
+          <span>Bottom edge · resize</span>
+          <span>Ctrl/⌘ Z · undo</span>
+                    <span>Task → other project · move</span>
+          <span>Click empty time · add</span>
+        </div>
+      </div>
+      <div style="position:absolute;left:0;bottom:18px;width:28px;height:28px;background:radial-gradient(circle at 100% 0,#000 28px,#FF9900 28.5px)"></div>
+      <div style="height:18px;display:flex;gap:5px"><div style="flex:1;background:#FF9900"></div><div style="width:90px;background:#CC99CC"></div><div style="width:22%;background:#9999CC"></div><div style="width:40px;background:#FF9966"></div></div>
+      
+    </div>
+  </header>
+  <div style="flex:1;min-height:0;display:flex;align-items:stretch">
+    <div style="flex:none;width:170px;display:{{ railDisplay }};flex-direction:column;gap:5px;overflow-y:auto;scrollbar-width:none">
+      <div style="height:64px;background:#9999CC;border-radius:44px 0 0 0"></div>
+      <button onClick="{{ openLog }}" title="Finished tasks, by day" style="height:44px;box-sizing:border-box;padding:0 12px 5px;display:flex;align-items:flex-end;justify-content:flex-end;border:none;border-radius:0;color:#000000;font:600 16px 'Antonio',sans-serif;letter-spacing:.04em;cursor:pointer;text-align:right;background:#CC6666" style-hover="filter:brightness(1.15)">{{ logLabel }}</button>
+      <button onClick="{{ openAuto }}" title="Place unscheduled tasks into your time windows" style="height:44px;box-sizing:border-box;padding:0 12px 5px;display:flex;align-items:flex-end;justify-content:flex-end;border:none;border-radius:0;color:#000000;font:600 16px 'Antonio',sans-serif;letter-spacing:.04em;cursor:pointer;text-align:right;background:#99CCFF" style-hover="filter:brightness(1.15)">{{ autoRailLabel }}</button>
+      <sc-if value="{{ hasDoneProj }}" hint-placeholder-val="{{ false }}">
+        <button onClick="{{ toggleDoneProj }}" style="height:44px;box-sizing:border-box;padding:0 12px 5px;display:flex;align-items:flex-end;justify-content:flex-end;border:none;border-radius:0;color:#000000;font:600 16px 'Antonio',sans-serif;letter-spacing:.04em;cursor:pointer;text-align:right;height:64px;background:#CC99CC" style-hover="filter:brightness(1.15)">{{ doneProjLabel }}</button>
+      </sc-if>
+      <div style="flex:1;min-height:40px;background:#9999CC"></div>
+      <sc-for list="{{ readouts }}" as="r" hint-placeholder-count="3">
+        <div title="{{ r.tip }}" style="flex:none;height:44px;display:flex;align-items:stretch;gap:5px">
+          <div style="flex:1;min-width:0;box-sizing:border-box;padding:0 10px 5px;display:flex;align-items:flex-end;justify-content:flex-end;background:{{ r.bg }};color:#000000;font:600 15px 'Antonio',sans-serif;letter-spacing:.04em;white-space:nowrap">{{ r.label }}</div>
+          <div style="flex:none;width:66px;display:flex;align-items:center;justify-content:flex-end;color:#FFFFFF;font:700 44px/1 'Antonio',sans-serif;letter-spacing:-.01em;font-variant-numeric:tabular-nums">{{ r.num }}</div>
+        </div>
+      </sc-for>
+      <div style="height:44px;background:#FFCC99"></div>
+    </div>
+    <div style="flex:1;min-width:0;min-height:0;position:relative;display:flex;flex-direction:column">
+      <div style="flex:none;height:18px;display:{{ railDisplay }};gap:5px"><div style="flex:1;background:#9999CC"></div><div style="width:60px;background:#FF9966"></div><div style="width:18%;background:#CC99CC"></div></div>
+      <div style="display:{{ elbowDisplay }};position:absolute;left:0;top:18px;width:28px;height:28px;background:radial-gradient(circle at 100% 100%,#000 28px,#9999CC 28.5px)"></div>
+      <div style="flex:1;min-height:0;padding:{{ bodyPad }};display:flex;flex-wrap:{{ rowWrap }};gap:{{ rowGap }};align-items:{{ rowAlign }}">
+    <aside ref="{{ projRef }}" style="flex:{{ projFlex }};width:{{ projW }};max-width:{{ projMaxW }};min-width:0;min-height:0;position:{{ projPos }};top:{{ projTop }};left:0;bottom:{{ projBottom }};z-index:{{ projZ }};max-height:{{ projMaxH }};overflow:auto;box-sizing:border-box;display:{{ projDisplay }};flex-direction:column;gap:18px;padding:{{ projPadIn }};border-radius:{{ projRad }};border:1.5px dashed {{ projBorder }};box-shadow:{{ projShadow }};overscroll-behavior:contain;background:{{ projBg }}">
+      <sc-if value="{{ hasTray }}" hint-placeholder-val="{{ false }}">
+        <section style="display:flex;flex-direction:column;gap:6px">
+          <div title="Drag a task onto a day to schedule it" style="display:flex;align-items:center;gap:6px;height:26px">
+            <span style="flex:none;width:16px;height:22px;border-radius:11px 0 0 11px;background:#FF9966"></span>
+            <span style="flex:none;color:#FF9966;font:700 18px/1.2 'Antonio',sans-serif;letter-spacing:.06em;text-transform:uppercase">Due</span>
+            <span style="flex:1;min-width:12px;height:6px;background:#FF9966"></span>
+            <span style="flex:none;font:400 14px 'Antonio',sans-serif;color:#FF9966;white-space:nowrap">{{ trayCount }} · drag onto a day</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px;margin-left:7px;padding-left:15px;border-left:2px solid #FF9966">
+          <sc-for list="{{ tray }}" as="t" hint-placeholder-count="2">
+            <div onPointerDown="{{ t.onDrag }}" onMouseEnter="{{ t.enter }}" onMouseLeave="{{ t.leave }}" title="{{ t.title }}" style="height:{{ rowH }}px;flex:none;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:0 2px 0 4px;border-radius:4px;opacity:{{ t.opacity }};cursor:grab;touch-action:{{ ta }};user-select:none;-webkit-user-select:none;overflow:hidden" style-hover="background:#111111">
+              <button onPointerDown="{{ stop }}" onClick="{{ t.markDone }}" title="{{ t.doneTitle }}" style="flex:none;width:18px;height:22px;padding:0;display:flex;align-items:center;justify-content:center;border:none;background:transparent;cursor:pointer" style-hover="opacity:.8"><span style="width:12px;height:12px;box-sizing:content-box;border-radius:6px;border:2px solid #FF9966;background:transparent"></span></button>
+              <span style="flex:1;min-width:0;font:400 17px/1.25 'Antonio',sans-serif;letter-spacing:.03em;color:{{ t.titleColor }};overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ t.title }}</span>
+              <span style="flex:none;font:400 15px/1.25 'Antonio',sans-serif;color:{{ t.tagText }};white-space:nowrap">{{ t.tag }}</span>
+              <span style="flex:none;font:400 15px/1.25 'Antonio',sans-serif;color:#9999CC;white-space:nowrap">{{ t.dur }}</span>
+              <sc-if value="{{ t.hasSkip }}" hint-placeholder-val="{{ false }}">
+                <button onPointerDown="{{ stop }}" onClick="{{ t.skip }}" title="{{ t.skipLabel }}" style="flex:none;height:20px;padding:0 7px;border-radius:999px;border:1.5px solid {{ t.skipBorder }};background:transparent;cursor:pointer;font:500 13px/1 'Antonio',sans-serif;color:{{ t.skipColor }};white-space:nowrap" style-hover="border-color:#FF9900;color:#FF9900">Skip</button>
+              </sc-if>
+            </div>
+          </sc-for>
+          </div>
+        </section>
+      </sc-if>
+      <div data-ph-search="1" style="flex:none;position:relative;display:flex;align-items:center;gap:5px;height:{{ searchH }}px">
+        <span style="flex:none;height:100%;box-sizing:border-box;padding:0 14px 0 18px;display:flex;align-items:center;background:#FF9966;color:#000000;font:600 15px 'Antonio',sans-serif;letter-spacing:.04em;border-radius:17px 0 0 17px">Search</span>
+        <input value="{{ q }}" autoComplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" onChange="{{ setQ }}" onKeyDown="{{ qKey }}" placeholder="Tasks · projects" style="flex:1;min-width:0;height:100%;box-sizing:border-box;padding:0 30px 0 10px;border-radius:0 17px 17px 0;border:2px solid #FF9966;border-left:none;background:transparent;font:400 15px 'Antonio',sans-serif;letter-spacing:.04em;color:#FF9900;outline:none" style-focus="background:#111111">
+        <sc-if value="{{ hasQ }}" hint-placeholder-val="{{ false }}">
+          <button onClick="{{ clearQ }}" title="Clear search" style="position:absolute;right:4px;width:24px;height:24px;padding:0;display:flex;align-items:center;justify-content:center;border:none;border-radius:999px;background:transparent;cursor:pointer;color:#9999CC;font:600 16px/1 'Antonio',sans-serif" style-hover="background:#222222;color:#FF9900">×</button>
+        </sc-if>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:500 13px 'Antonio',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#9999CC">
+        <span>Projects</span>
+        <span style="display:flex;align-items:baseline;gap:10px">
+          <span>{{ backlogLabel }}</span>
+          <sc-if value="{{ hasAutoLink }}" hint-placeholder-val="{{ false }}"><button onClick="{{ openAuto }}" style="padding:0;border:none;background:transparent;cursor:pointer;font:600 13px 'Antonio',sans-serif;letter-spacing:.08em;color:#99CCFF;text-decoration:underline;text-underline-offset:2px" style-hover="color:#FF9900">Auto-schedule</button></sc-if>
+          
+        </span>
+      </div>
+      <sc-for list="{{ projects }}" as="p" hint-placeholder-count="3">
+        <section data-proj-id="{{ p.id }}" style="display:flex;flex-direction:column;gap:6px;opacity:{{ p.opacity }};transform:translateY({{ p.ty }}px);position:relative;z-index:{{ p.z }};border-radius:{{ p.secRad }};background:{{ p.secBg }};box-shadow:0 0 0 {{ p.secSpread }}px {{ p.secBg }}">
+          <div onPointerDown="{{ p.onDrag }}" onContextMenu="{{ p.openMenu }}" title="{{ p.rowTitle }}" style="display:flex;align-items:center;gap:6px;height:{{ projHeadH }}px;cursor:grab;touch-action:{{ ta }};user-select:none;-webkit-user-select:none">
+            <span data-lc="sw" style="flex:none;width:16px;height:22px;border-radius:11px 0 0 11px;background:{{ p.swatch }}"></span>
+            <sc-if value="{{ p.renaming }}" hint-placeholder-val="{{ false }}">
+              <input value="{{ p.name }}" onChange="{{ p.rename }}" onPointerDown="{{ stop }}" onKeyDown="{{ p.renameKey }}" onBlur="{{ endRename }}" autoFocus="{{ true }}" style="flex:0 1 auto;field-sizing:content;min-width:4ch;max-width:60%;color:{{ p.nameColor }};padding:1px 4px;border:1.5px solid #555577;border-radius:4px;background:#111111;font:700 18px/1.2 'Antonio',sans-serif;letter-spacing:.06em;outline:none">
+            </sc-if>
+            <sc-if value="{{ p.notRenaming }}" hint-placeholder-val="{{ true }}">
+              <span style="flex:0 1 auto;min-width:0;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:{{ p.nameColor }};text-decoration:{{ p.nameDeco }};font:700 18px/1.2 'Antonio',sans-serif;letter-spacing:.06em">{{ p.name }}</span>
+            </sc-if>
+            <span data-lc="bar" style="flex:1;min-width:12px;height:22px;display:flex;align-items:center;gap:{{ p.segGap }}px;opacity:{{ p.barOp }}">
+              <sc-for list="{{ p.segs }}" as="s" hint-placeholder-count="1">
+                <span data-pulse="1" style="flex:{{ s.flex }} 1 0;min-width:0;height:{{ s.h }}px;box-sizing:border-box;background:{{ s.bg }};border:{{ s.border }};animation:{{ s.anim }}"></span>
+              </sc-for>
+            </span>
+            <button data-pulse="1" onPointerDown="{{ stop }}" onClick="{{ p.autoOpen }}" title="Auto-schedule this project" style-hover="filter:brightness(1.2)" style="cursor:pointer;border:none;flex:none;display:flex;align-items:center;height:22px;box-sizing:border-box;margin-left:{{ p.metaMl }}px;padding:{{ p.metaPad }};border-radius:{{ p.metaRad }};background:{{ p.metaBg }};font:{{ p.metaWeight }} 14px 'Antonio',sans-serif;letter-spacing:.04em;color:{{ p.metaColor }};white-space:nowrap;animation:{{ p.metaAnim }}">{{ p.meta }}</button>
+            <sc-if value="{{ phone }}" hint-placeholder-val="{{ false }}"><button onPointerDown="{{ stop }}" onClick="{{ p.openMenu }}" title="Project options" style="flex:none;width:36px;height:32px;padding:0 0 6px;border:1.5px solid #555577;border-radius:999px;background:transparent;color:#9999CC;cursor:pointer;font:700 18px/1 'Antonio',sans-serif;letter-spacing:.1em" style-active="background:#222233;color:#FF9900">…</button></sc-if>
+          </div>
+          <sc-if value="{{ p.open }}" hint-placeholder-val="{{ true }}">
+          <div data-lc="body" style="display:flex;flex-direction:column;gap:6px;margin-left:7px;padding-left:15px;border-left:2px solid {{ p.swatch }}">
+          <sc-if value="{{ p.addTop }}" hint-placeholder-val="{{ true }}">
+          <div style="flex:none;display:flex;align-items:center;gap:2px">
+            <div contentEditable="plaintext-only" suppressContentEditableWarning="{{ true }}" role="textbox" onKeyDown="{{ p.addKey }}" onInput="{{ phInput }}" data-ph="+ Add task · e.g. Draft intro 45m" style="flex:1;min-width:0;height:{{ rowH }}px;box-sizing:border-box;padding:3px 8px 0;display:block;line-height:{{ addLh }}px;white-space:nowrap;overflow:hidden;cursor:text;border-radius:6px;border:1.5px dashed #555577;background:transparent;font:500 14px 'Antonio',sans-serif;outline:none" style-focus="border-style:solid;border-color:#FF9900;background:#111111"></div>
+            <button onClick="{{ p.addToBottom }}" title="Move to bottom — new tasks go at the end" style="flex:none;width:22px;height:30px;padding:0;display:flex;align-items:center;justify-content:center;border:none;border-radius:6px;background:transparent;color:#9999CC;cursor:pointer" style-hover="background:#222233;color:#FF9900"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4l4 4 4-4"></path></svg></button>
+          </div>
+          </sc-if>
+          <sc-for list="{{ p.tasks }}" as="t" hint-placeholder-count="3">
+            <div data-card-id="{{ t.id }}" onPointerDown="{{ t.onDrag }}" style="position:relative;height:{{ t.h }}px;flex:none;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:{{ t.rowPad }};border-radius:{{ t.rowRadius }};background:{{ t.rowBg }};opacity:{{ t.opacity }};cursor:{{ t.cursor }};transform:translateY({{ t.ty }}px);transition:{{ t.trans }};z-index:{{ t.z }};box-shadow:{{ t.shadow }};touch-action:{{ ta }};user-select:none;-webkit-user-select:none;overflow:hidden">
+              <sc-if value="{{ t.hasCheck }}" hint-placeholder-val="{{ true }}">
+                <button onPointerDown="{{ stop }}" onClick="{{ t.toggle }}" title="{{ t.checkTitle }}" style="flex:none;width:18px;height:22px;padding:0;display:flex;align-items:center;justify-content:center;border:none;background:transparent;cursor:pointer" style-hover="opacity:.8"><span style="width:12px;height:12px;box-sizing:content-box;border-radius:6px;border:2px solid {{ t.checkC }};background:{{ t.checkBg }}"></span></button>
+              </sc-if>
+              <span title="{{ t.title }}" style="flex:1;min-width:0;font:400 17px/1.25 'Antonio',sans-serif;letter-spacing:.03em;color:{{ t.titleColor }};text-decoration:{{ t.deco }};overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ t.title }}</span>
+              <span style="flex:none;font:400 15px/1.25 'Antonio',sans-serif;color:{{ t.checkC }};white-space:nowrap">{{ t.meta }}</span>
+            </div>
+          </sc-for>
+          <sc-if value="{{ p.addBottom }}" hint-placeholder-val="{{ false }}">
+          <div style="flex:none;display:flex;align-items:center;gap:2px">
+            <div contentEditable="plaintext-only" suppressContentEditableWarning="{{ true }}" role="textbox" onKeyDown="{{ p.addKey }}" onInput="{{ phInput }}" data-ph="+ Add task · e.g. Draft intro 45m" style="flex:1;min-width:0;height:{{ rowH }}px;box-sizing:border-box;padding:3px 8px 0;display:block;line-height:{{ addLh }}px;white-space:nowrap;overflow:hidden;cursor:text;border-radius:6px;border:1.5px dashed #555577;background:transparent;font:500 14px 'Antonio',sans-serif;outline:none" style-focus="border-style:solid;border-color:#FF9900;background:#111111"></div>
+            <button onClick="{{ p.addToTop }}" title="Move to top — new tasks go first" style="flex:none;width:22px;height:30px;padding:0;display:flex;align-items:center;justify-content:center;border:none;border-radius:6px;background:transparent;color:#9999CC;cursor:pointer" style-hover="background:#222233;color:#FF9900"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8l4-4 4 4"></path></svg></button>
+          </div>
+          </sc-if>
+          <sc-if value="{{ p.hasClear }}" hint-placeholder-val="{{ false }}">
+            <button onClick="{{ p.clearDone }}" title="Finished tasks move to the Done log at midnight. Click to move them now." style="align-self:flex-start;padding:2px 0;border:none;background:transparent;cursor:pointer;font:500 13.5px 'Antonio',sans-serif;color:#9999CC;text-decoration:underline;text-underline-offset:2px" style-hover="color:#FF9900">{{ p.clearLabel }}</button>
+          </sc-if>
+          </div>
+          </sc-if>
+        </section>
+      </sc-for>
+      <sc-if value="{{ noMatches }}" hint-placeholder-val="{{ false }}">
+        <div style="padding:8px 2px;font:500 15px 'Antonio',sans-serif;color:#9999CC">No tasks or projects match “{{ q }}”.</div>
+      </sc-if>
+      <div contentEditable="plaintext-only" suppressContentEditableWarning="{{ true }}" role="textbox" onKeyDown="{{ newProjectKey }}" onInput="{{ phInput }}" data-ph="+ New project" style="flex:none;height:32px;box-sizing:border-box;padding:3px 8px 0;display:block;line-height:26px;white-space:nowrap;overflow:hidden;cursor:text;border-radius:6px;border:1.5px dashed #555577;background:transparent;font:600 15px 'Antonio',sans-serif;outline:none" style-focus="border-style:solid;border-color:#FF9900;background:#111111"></div>
+    </aside>
+    <sc-if value="{{ showHandle }}" hint-placeholder-val="{{ true }}">
+      <div onPointerDown="{{ startResize }}" onDoubleClick="{{ resetResize }}" title="Drag to resize · double-click to reset" style="flex:none;align-self:stretch;width:24px;margin:0 4px;cursor:col-resize;display:flex;justify-content:center;touch-action:none">
+        <div style="width:2px;height:100%;border-radius:1px;background:{{ handleBg }}" style-hover="background:#FF9900"></div>
+      </div>
+    </sc-if>
+    <div style="flex:{{ tlFlex }};min-width:0;min-height:0;display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div style="flex:none;display:flex;gap:3px;height:26px">
+            <button onClick="{{ viewDay }}" title="Daily timeline" style="padding:0 10px 2px 12px;display:flex;align-items:flex-end;border:none;border-radius:13px 0 0 13px;background:{{ dayTabBg }};color:#000000;cursor:pointer;font:600 14px 'Antonio',sans-serif;letter-spacing:.04em" style-hover="filter:brightness(1.15)">Day</button>
+            <button onClick="{{ viewWW }}" title="Monday to Friday, one column per day" style="padding:0 10px 2px;display:flex;align-items:flex-end;border:none;border-radius:0;background:{{ wwTabBg }};color:#000000;cursor:pointer;font:600 14px 'Antonio',sans-serif;letter-spacing:.04em;white-space:nowrap" style-hover="filter:brightness(1.15)">Work week</button>
+            <button onClick="{{ viewWK }}" title="Monday to Sunday, one column per day" style="padding:0 10px 2px;display:flex;align-items:flex-end;border:none;border-radius:0;background:{{ wkTabBg }};color:#000000;cursor:pointer;font:600 14px 'Antonio',sans-serif;letter-spacing:.04em" style-hover="filter:brightness(1.15)">Week</button>
+            <button onClick="{{ viewSpan }}" title="All projects across weeks" style="padding:0 12px 2px 10px;display:flex;align-items:flex-end;border:none;border-radius:0 13px 13px 0;background:{{ spanTabBg }};color:#000000;cursor:pointer;font:600 14px 'Antonio',sans-serif;letter-spacing:.04em" style-hover="filter:brightness(1.15)">Span</button>
+          </div>
+          <div style="font:400 15px 'Antonio',sans-serif;letter-spacing:.08em;color:#FF9900">{{ colHead }}</div>
+          <sc-if value="{{ kickOn }}" hint-placeholder-val="{{ false }}">
+            <button onClick="{{ kickOut }}" title="{{ kickTip }}" style="flex:none;height:26px;padding:0 12px 2px;display:flex;align-items:flex-end;border:none;border-radius:13px;background:#FF9966;color:#000000;cursor:pointer;font:600 14px 'Antonio',sans-serif;letter-spacing:.04em;white-space:nowrap" style-hover="filter:brightness(1.15)">{{ kickLabel }}</button>
+          </sc-if>
+          <sc-if value="{{ focusOn }}" hint-placeholder-val="{{ false }}">
+            <button onClick="{{ clearFocus }}" title="Focused — other projects are quieted. Click to show all" style="flex:none;height:26px;padding:0 6px 2px 12px;display:flex;align-items:flex-end;gap:8px;border:none;border-radius:13px;background:{{ focusC }};color:#000000;cursor:pointer;font:600 14px 'Antonio',sans-serif;letter-spacing:.04em;white-space:nowrap" style-hover="filter:brightness(1.15)"><span>Focus · {{ focusName }}</span><span style="align-self:center;width:18px;height:18px;border-radius:9px;background:#000000;color:{{ focusC }};display:flex;align-items:center;justify-content:center;font:700 13px/1 'Antonio',sans-serif">×</span></button>
+          </sc-if>
+        </div>
+        <div title="Share of today's booked time: recurring routine vs one-off progress work" style="flex:1 1 220px;max-width:100%;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:4px 8px;font:400 15px 'Antonio',sans-serif;letter-spacing:.08em;color:#FFCC99;white-space:nowrap">
+          <span>Routine {{ routineLabel }}</span>
+          <div style="flex:0 1 140px;min-width:40px;height:10px;background:#333333;display:flex"><div style="width:{{ routinePct }}%;background:#FFCC99"></div></div>
+          <span>Progress {{ progressLabel }}</span>
+        </div>
+      </div>
+      <sc-if value="{{ spanOn }}" hint-placeholder-val="{{ false }}">
+      <div style="flex:1;min-height:0;overflow:auto;padding:4px 0 16px;box-sizing:border-box;overscroll-behavior:contain">
+        <div ref="{{ spanRef }}" style="min-width:600px;display:flex;flex-direction:column;gap:26px;padding-right:8px">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px">
+            <div style="flex:none;display:flex;gap:3px;height:26px">
+              <button onClick="{{ spanPrev }}" title="Previous" style="width:34px;padding:0;border:none;border-radius:13px 0 0 13px;background:#CC99CC;color:#000000;cursor:pointer;font:700 16px/1 'Antonio',sans-serif" style-hover="filter:brightness(1.15)">‹</button>
+              <button onClick="{{ spanNext }}" title="Next" style="width:34px;padding:0;border:none;border-radius:0 13px 13px 0;background:#CC99CC;color:#000000;cursor:pointer;font:700 16px/1 'Antonio',sans-serif" style-hover="filter:brightness(1.15)">›</button>
+            </div>
+            <div style="flex:none;display:flex;gap:3px;height:26px">
+              <sc-for list="{{ zooms }}" as="z" hint-placeholder-count="3">
+                <button onClick="{{ z.set }}" style="padding:0 12px 2px;display:flex;align-items:flex-end;border:none;border-radius:{{ z.radius }};background:{{ z.bg }};color:#000000;cursor:pointer;font:600 14px 'Antonio',sans-serif;letter-spacing:.04em" style-hover="filter:brightness(1.15)">{{ z.label }}</button>
+              </sc-for>
+            </div>
+            <sc-if value="{{ spanNowOn }}" hint-placeholder-val="{{ false }}">
+              <button onClick="{{ spanNow }}" style="height:26px;padding:0 12px 2px;display:flex;align-items:flex-end;border:none;border-radius:13px;background:#FF9966;color:#000000;cursor:pointer;font:600 14px 'Antonio',sans-serif;letter-spacing:.04em" style-hover="filter:brightness(1.15)">Today</button>
+            </sc-if>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:4px 16px;font:400 13px 'Antonio',sans-serif;letter-spacing:.06em;color:#9999CC;margin-top:-14px">
+            <button onClick="{{ toggleSpanRoutine }}" title="Show or hide recurring tasks" style="height:22px;padding:0 10px;border-radius:999px;border:1.5px solid {{ srBorder }};background:{{ srBg }};color:{{ srColor }};cursor:pointer;font:600 13px 'Antonio',sans-serif;letter-spacing:.06em" style-hover="border-color:#FF9900">{{ srLabel }}</button>
+
+            <span>Drag a pin · move day or project</span>
+            <span>Drag from projects · schedule</span>
+            <span>Click a pin · open that day</span>
+          </div>
+          <sc-for list="{{ lanes }}" as="l" hint-placeholder-count="3">
+            <div data-span-proj="{{ l.id }}" style="display:grid;grid-template-columns:110px minmax(0,1fr);column-gap:14px;align-items:end;outline:{{ l.laneOutline }};outline-offset:6px;border-radius:2px">
+              <div style="display:flex;align-items:center;justify-content:flex-end;gap:6px;height:26px;margin-bottom:12px;min-width:0">
+                <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 18px/1.2 'Antonio',sans-serif;letter-spacing:.06em;color:{{ l.color }}">{{ l.name }}</span>
+                <span style="flex:none;width:12px;height:22px;border-radius:0 11px 11px 0;background:{{ l.color }}"></span>
+              </div>
+              <div data-span-track="1" style="position:relative;height:{{ l.h }}px">
+                <sc-if value="{{ l.selOn }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;top:0;bottom:22px;left:{{ l.selLeft }}%;width:{{ l.colW }}%;background:#16162A;pointer-events:none"></div></sc-if>
+                <sc-if value="{{ l.dropOn }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;top:0;bottom:22px;left:{{ l.dropLeft }}%;width:{{ l.colW }}%;background:#33264A;border-left:1px dashed #FF9900;border-right:1px dashed #FF9900;box-sizing:border-box;pointer-events:none"></div></sc-if>
+                <sc-if value="{{ l.todayOn }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;top:0;bottom:22px;left:{{ l.todayLeft }}%;border-left:2px dashed #99CCFF;pointer-events:none"></div></sc-if>
+                <sc-if value="{{ l.dlOn }}" hint-placeholder-val="{{ false }}"><div title="Project deadline" style="position:absolute;bottom:22px;left:{{ l.dlLeft }}%;height:30px;border-left:3px solid #CC6666;pointer-events:none"><span style="position:absolute;left:4px;top:0;font:700 11px 'Antonio',sans-serif;letter-spacing:.06em;color:#CC6666;white-space:nowrap">Due</span></div></sc-if>
+                <div style="position:absolute;left:0;right:0;bottom:22px;height:2px;background:{{ l.color }};opacity:{{ l.lineOp }}"></div>
+                <sc-for list="{{ l.marks }}" as="m" hint-placeholder-count="2">
+                  <span style="position:absolute;bottom:4px;left:{{ m.left }}%;padding-left:2px;border-left:1px solid {{ m.c }};font:{{ m.font }} 'Antonio',sans-serif;letter-spacing:.06em;color:{{ m.c }};white-space:nowrap;pointer-events:none">{{ m.label }}</span>
+                </sc-for>
+                <sc-for list="{{ l.pins }}" as="p" hint-placeholder-count="2">
+                  <div onPointerDown="{{ p.down }}" title="{{ p.tip }}" style="position:absolute;bottom:22px;left:{{ p.left }}%;z-index:{{ p.z }};transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;opacity:{{ p.op }};cursor:{{ p.cursor }};touch-action:none;user-select:none;-webkit-user-select:none" style-hover="filter:brightness(1.25)">
+                    <span style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 3px 2px;font:600 13px/16px 'Antonio',sans-serif;letter-spacing:.03em;color:{{ p.labelC }};background:{{ p.labelBg }};text-decoration:{{ p.deco }}">{{ p.title }}</span>
+                    <span style="width:12px;height:12px;box-sizing:border-box;border-radius:6px;border:2px solid {{ p.c }};background:{{ p.fill }}"></span>
+                    <span style="width:2px;height:{{ p.stem }}px;background:{{ p.c }}"></span>
+                  </div>
+                </sc-for>
+                <sc-if value="{{ l.chipOn }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;bottom:0;left:{{ l.chipLeft }}%;transform:translateX(-50%);z-index:6;padding:1px 6px;background:#FF9900;color:#000000;font:700 12px/1.4 'Antonio',sans-serif;white-space:nowrap;pointer-events:none">{{ l.chip }}</span></sc-if>
+              </div>
+            </div>
+          </sc-for>
+          <sc-if value="{{ noLanes }}" hint-placeholder-val="{{ false }}"><div style="font:500 15px 'Antonio',sans-serif;color:#9999CC">No open projects.</div></sc-if>
+        </div>
+      </div>
+      </sc-if>
+      <sc-if value="{{ wkOn }}" hint-placeholder-val="{{ false }}">
+      <div style="flex:1;min-height:0;overflow:auto;padding:4px 0 16px;box-sizing:border-box;overscroll-behavior:contain">
+        <div style="min-width:{{ wkMinW }}px;display:flex;flex-direction:column;gap:10px;padding-right:8px">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px">
+            <div style="flex:none;display:flex;gap:3px;height:26px">
+              <button onClick="{{ wkPrev }}" title="Previous week" style="width:34px;padding:0;border:none;border-radius:13px 0 0 13px;background:#CC99CC;color:#000000;cursor:pointer;font:700 16px/1 'Antonio',sans-serif" style-hover="filter:brightness(1.15)">‹</button>
+              <button onClick="{{ wkNext }}" title="Next week" style="width:34px;padding:0;border:none;border-radius:0 13px 13px 0;background:#CC99CC;color:#000000;cursor:pointer;font:700 16px/1 'Antonio',sans-serif" style-hover="filter:brightness(1.15)">›</button>
+            </div>
+            <sc-if value="{{ wkTodayOn }}" hint-placeholder-val="{{ false }}">
+              <button onClick="{{ wkToday }}" style="height:26px;padding:0 12px 2px;display:flex;align-items:flex-end;border:none;border-radius:13px;background:#FF9966;color:#000000;cursor:pointer;font:600 14px 'Antonio',sans-serif;letter-spacing:.04em" style-hover="filter:brightness(1.15)">Today</button>
+            </sc-if>
+            <div style="display:flex;flex-wrap:wrap;gap:4px 16px;font:400 13px 'Antonio',sans-serif;letter-spacing:.06em;color:#9999CC">
+              <span>Drag a block · move day or time</span>
+              <span>Drag from projects · schedule</span>
+              <span>Click a day · open it</span>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:4px">
+            <div></div>
+            <div style="display:grid;grid-template-columns:{{ wkGrid }};gap:4px">
+              <sc-for list="{{ wkCols }}" as="c" hint-placeholder-count="5">
+                <button onClick="{{ c.open }}" title="Open this day" style="height:32px;padding:0 12px 0 10px;display:flex;align-items:center;gap:8px;border:none;border-radius:0 16px 16px 0;background:{{ c.headBg }};color:#000000;cursor:pointer;font:600 15px 'Antonio',sans-serif;letter-spacing:.06em;text-transform:uppercase;min-width:0" style-hover="filter:brightness(1.15)">
+                  <span style="font:700 18px/1 'Antonio',sans-serif">{{ c.num }}</span>
+                  <span>{{ c.head }}</span>
+                  <span style="margin-left:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font:400 13px 'Antonio',sans-serif;letter-spacing:.04em;white-space:nowrap">{{ c.stat }}</span>
+                </button>
+              </sc-for>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:4px">
+            <div style="position:relative;height:{{ wkH }}px">
+              <sc-for list="{{ wkTicks }}" as="t" hint-placeholder-count="12">
+                <span style="position:absolute;left:0;top:{{ t.top }}px;transform:translateY(-50%);font:600 15px 'Antonio',sans-serif;color:#FF9900">{{ t.label }}</span>
+              </sc-for>
+            </div>
+            <div ref="{{ wkRef }}" style="display:grid;grid-template-columns:{{ wkGrid }};gap:4px">
+              <sc-for list="{{ wkCols }}" as="c" hint-placeholder-count="5">
+                <div style="position:relative;height:{{ c.h }}px;background:{{ c.bg }};border-left:1px solid #333333">
+                  <sc-for list="{{ c.ticks }}" as="t" hint-placeholder-count="0">
+                    <div style="position:absolute;left:0;width:12px;top:{{ t.top }}px;border-top:2px solid #FF9900;pointer-events:none"></div>
+                    <div style="position:absolute;left:12px;right:0;top:{{ t.top }}px;border-top:1px solid #1A1A1A;pointer-events:none"></div>
+                  </sc-for>
+                  <sc-for list="{{ c.blocks }}" as="b" hint-placeholder-count="0">
+                    <div onPointerDown="{{ b.down }}" title="{{ b.tip }}" style="position:absolute;top:{{ b.top }}px;left:{{ b.left }};width:{{ b.width }};height:{{ b.h }}px;z-index:2;box-sizing:border-box;display:flex;flex-direction:column;justify-content:{{ b.align }};padding:{{ b.pv }} 10px {{ b.pv }} 6px;border-radius:0 999px 999px 0;background:{{ b.bg }};border-top:1.5px solid {{ b.border }};border-right:1.5px solid {{ b.border }};border-bottom:1.5px solid {{ b.border }};border-left:{{ b.lw }} solid {{ b.lc }};opacity:{{ b.opacity }};overflow:hidden;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none" style-hover="filter:brightness(1.15)">
+                      <span style="font:700 14px/1.15 'Antonio',sans-serif;letter-spacing:.03em;color:{{ b.titleColor }};overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ b.title }}</span>
+                      <sc-if value="{{ b.showMeta }}" hint-placeholder-val="{{ false }}"><span style="font:400 13px/1.2 'Antonio',sans-serif;color:{{ b.metaColor }};overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ b.meta }}</span></sc-if>
+                    </div>
+                  </sc-for>
+                  <sc-if value="{{ c.dropOn }}" hint-placeholder-val="{{ false }}">
+                    <div style="position:absolute;left:0;right:0;top:{{ c.dropTop }}px;height:{{ c.dropH }}px;z-index:5;box-sizing:border-box;border:2px dashed #FF9900;border-radius:0 999px 999px 0;background:#33264A;pointer-events:none">
+                      <span style="position:absolute;left:4px;top:-1px;padding:0 5px;background:#FF9900;color:#000000;font:700 13px/1.4 'Antonio',sans-serif">{{ c.dropLabel }}</span>
+                    </div>
+                  </sc-if>
+                  <sc-if value="{{ c.nowOn }}" hint-placeholder-val="{{ false }}">
+                    <div style="position:absolute;left:0;right:0;top:{{ c.nowTop }}px;margin-top:-1px;border-top:3px solid #99CCFF;z-index:6;pointer-events:none"></div>
+                  </sc-if>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+      </div>
+      </sc-if>
+      <div ref="{{ tlScrollRef }}" style="display:{{ dayDisplay }};flex:1;min-height:0;overflow-y:{{ tlOverflow }};overflow-x:hidden;padding:12px 0 16px;box-sizing:border-box;overscroll-behavior:contain">
+      <div style="position:relative;height:{{ tlHeight }}px;padding-left:52px">
+        <sc-for list="{{ ticks }}" as="t" hint-placeholder-count="12">
+          <span style="position:absolute;left:0;top:{{ t.top }}px;width:44px;transform:translateY(-50%);font:600 17px 'Antonio',sans-serif;color:#FF9900">{{ t.label }}</span>
+          <div style="position:absolute;left:52px;width:18px;top:{{ t.top }}px;border-top:2px solid #FF9900"></div>
+        </sc-for>
+        <div ref="{{ tlRef }}" onClick="{{ tlClick }}" style="position:relative;height:100%;margin-left:26px;cursor:copy">
+          <sc-for list="{{ blocks }}" as="b" hint-placeholder-count="8">
+            <div onPointerDown="{{ b.onShift }}" onMouseEnter="{{ b.enter }}" onMouseLeave="{{ b.leave }}" style="position:absolute;left:{{ b.left }};width:{{ b.width }};top:{{ b.top }}px;height:{{ b.h }}px;z-index:{{ b.z }};opacity:{{ b.opacity }};transition:{{ b.trans }};box-sizing:border-box;display:flex;align-items:{{ b.align }};gap:8px;padding-top:{{ b.pv }};padding-bottom:{{ b.pv }};padding-right:{{ b.pr }};border-radius:0 999px 999px 0;background:{{ b.bg }};border-top:1.5px solid {{ b.border }};border-right:1.5px solid {{ b.border }};border-bottom:1.5px solid {{ b.border }};border-left:{{ b.lw }} solid {{ b.lc }};padding-left:{{ b.pl }};box-shadow:{{ b.shadow }};cursor:{{ b.cursor }};touch-action:{{ ta }};user-select:none;-webkit-user-select:none;overflow:hidden">
+              <button onPointerDown="{{ stop }}" onClick="{{ b.toggle }}" title="{{ b.checkTitle }}" style="flex:none;width:18px;height:22px;padding:0;display:{{ b.checkDisplay }};align-items:center;justify-content:center;border:none;background:transparent;cursor:pointer" style-hover="opacity:.7"><span style="width:16px;height:16px;box-sizing:border-box;border-radius:6px;border:3px solid {{ b.checkBorder }};background:{{ b.checkBg }};display:flex;align-items:center;justify-content:center" style-hover="background:{{ b.checkHover }}"><span style="width:8px;height:2px;border-radius:1px;background:#000000;display:{{ b.markDisplay }}"></span></span></button>
+              <div style="flex:1;min-width:0;display:{{ b.textDisplay }};flex-wrap:{{ b.wrap }};align-items:baseline;column-gap:10px;row-gap:1px;overflow:hidden">
+                <span style="font:700 16px/1.15 'Antonio',sans-serif;letter-spacing:.03em;color:{{ b.titleColor }};text-decoration:{{ b.deco }};overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%">{{ b.title }}</span>
+                <span style="min-width:0;font:400 13.5px/1.25 'Antonio',sans-serif;color:{{ b.metaColor }};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ b.meta }}</span>
+              </div>
+              <sc-if value="{{ b.hasBadge }}" hint-placeholder-val="{{ false }}">
+                <span style="flex:none;padding:2px 6px;border-radius:4px;background:#000000;color:#FFCC99;font:700 13px/1.3 'Antonio',sans-serif;white-space:nowrap">{{ b.badge }}</span>
+              </sc-if>
+              <sc-if value="{{ b.hasSkip }}" hint-placeholder-val="{{ false }}">
+                <button onPointerDown="{{ stop }}" onClick="{{ b.skip }}" title="{{ b.skipTitle }}" style="flex:none;height:20px;padding:0 6px;border-radius:999px;border:1.5px solid transparent;background:transparent;cursor:pointer;font:500 13px/1 'Antonio',sans-serif;color:{{ b.skipColor }}" style-hover="border-color:#000000;color:#000000">Skip</button>
+              </sc-if>
+              <button onPointerDown="{{ stop }}" onClick="{{ b.togglePin }}" title="{{ b.pinTitle }}" style="flex:none;height:20px;padding:0 6px;margin-right:6px;display:{{ b.pinDisplay }};align-items:center;border-radius:999px;border:1.5px solid {{ b.pinBorder }};background:{{ b.pinBg }};cursor:pointer;font:500 13px/1 'Antonio',sans-serif;color:{{ b.pinColor }}" style-hover="border-color:{{ b.pinHoverBorder }}">Pin</button>
+              <div onPointerDown="{{ b.onResize }}" title="Drag to change length" style="position:absolute;left:50%;width:34px;margin-left:-17px;bottom:0;height:8px;cursor:row-resize;touch-action:none;display:flex;justify-content:center;align-items:flex-end;padding-bottom:2px;box-sizing:border-box">
+                <span style="width:26px;height:3px;border-radius:2px;background:{{ b.grab }}"></span>
+              </div>
+            </div>
+          </sc-for>
+          <sc-for list="{{ ghosts }}" as="g" hint-placeholder-count="0">
+            <div style="position:absolute;left:0;width:100%;top:{{ g.top }}px;height:{{ g.h }}px;z-index:15;pointer-events:none;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:0 12px 0 10px;border:2px dashed {{ g.c }};border-radius:0 999px 999px 0;background:{{ g.bg }};overflow:hidden">
+              <span style="flex:none;padding:1px 6px;background:{{ g.c }};color:#000000;font:700 12px/1.3 'Antonio',sans-serif;letter-spacing:.06em">Auto</span>
+              <span style="min-width:0;font:700 16px/1.15 'Antonio',sans-serif;letter-spacing:.03em;color:{{ g.c }};overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ g.title }}</span>
+              <span style="min-width:0;font:400 13.5px/1.25 'Antonio',sans-serif;color:#FFCC99;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ g.meta }}</span>
+            </div>
+          </sc-for>
+          <sc-if value="{{ hasComposer }}" hint-placeholder-val="{{ false }}">
+            <div onClick="{{ stop }}" onPointerDown="{{ stop }}" style="position:absolute;left:0;right:0;top:{{ compTop }}px;z-index:40;box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px;border-radius:6px;background:#111111;border:1.5px solid #FF9900;box-shadow:0 8px 24px rgba(0,0,0,.16);cursor:default">
+              <span style="flex:none;font:700 13.5px 'Antonio',sans-serif">{{ compTime }}</span>
+              <input ref="{{ compRef }}" autoFocus="{{ true }}" onKeyDown="{{ compKey }}" placeholder="New task · e.g. Call Sam 20m" style="flex:1 1 160px;min-width:0;height:30px;box-sizing:border-box;padding:0 8px;border-radius:5px;border:1.5px solid #555577;background:#111111;font:500 15px 'Antonio',sans-serif;outline:none">
+              <select value="{{ compProject }}" onChange="{{ compProjectChange }}" style="flex:none;height:30px;border-radius:5px;border:1.5px solid #555577;background:#111111;padding:0 6px;font:500 14px 'Antonio',sans-serif">
+                <sc-for list="{{ projOptions }}" as="o" hint-placeholder-count="3"><option value="{{ o.id }}">{{ o.name }}</option></sc-for>
+              </select>
+              <button onClick="{{ closeComposer }}" title="Cancel" style="flex:none;width:30px;height:30px;border-radius:999px;border:none;background:transparent;cursor:pointer;font:600 18px/1 'Antonio',sans-serif;color:#9999CC">×</button>
+            </div>
+          </sc-if>
+        </div>
+        <sc-if value="{{ landOn }}" hint-placeholder-val="{{ false }}">
+          <div style="position:absolute;left:78px;right:0;top:{{ landTop }}px;height:{{ landH }}px;box-sizing:border-box;border:1.5px dashed #FF9900;border-radius:6px;background:rgba(0,0,0,.04);z-index:5;pointer-events:none">
+            <span style="position:absolute;right:100%;top:0;margin-right:4px;transform:translateY(-50%);padding:2px 5px;border-radius:4px;background:#FF9900;color:#000000;font:700 13.5px/1.3 'Antonio',sans-serif;white-space:nowrap">{{ landStart }}</span>
+            <span style="position:absolute;right:100%;bottom:0;margin-right:4px;transform:translateY(50%);padding:1px 5px;border-radius:4px;border:1.5px solid #FF9900;background:#111111;color:#FF9900;font:500 13px/1.3 'Antonio',sans-serif;white-space:nowrap">{{ landEnd }}</span>
+          </div>
+        </sc-if>
+        <sc-if value="{{ nowOn }}" hint-placeholder-val="{{ false }}">
+          <div style="position:absolute;left:52px;right:0;top:{{ nowTop }}px;margin-top:-1px;border-top:3px solid {{ nowLineC }};transition:border-color 160ms;z-index:30;pointer-events:none">
+            <span style="position:absolute;right:100%;margin-right:4px;top:-2px;transform:translateY(-50%);padding:2px 6px;border-radius:12px;background:#99CCFF;color:#000000;font:700 13px/1.3 'Antonio',sans-serif;white-space:nowrap">{{ nowLabel }}</span>
+          </div>
+        </sc-if>
+      </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+<sc-if value="{{ phone }}" hint-placeholder-val="{{ false }}">
+  <div style="flex:none;position:relative;z-index:70;display:flex;gap:3px;height:48px;padding:0 0 max(10px,env(safe-area-inset-bottom))">
+    <button onClick="{{ toggleSheet }}" style="flex:1;min-width:0;display:flex;align-items:flex-end;justify-content:space-between;gap:8px;padding:0 12px 7px 20px;border:none;border-radius:24px 0 0 24px;background:{{ sheetBtnBg }};color:#000000;cursor:pointer;font:600 16px 'Antonio',sans-serif;letter-spacing:.04em;white-space:nowrap" style-active="filter:brightness(1.15)"><span>{{ sheetBtnLabel }}</span><span>{{ phUnsched }}</span></button>
+    <button onClick="{{ openDue }}" style="flex:none;width:88px;display:flex;align-items:flex-end;justify-content:center;padding:0 0 7px;border:none;border-radius:0;background:#FF9966;color:#000000;cursor:pointer;font:600 16px 'Antonio',sans-serif;letter-spacing:.04em;white-space:nowrap" style-active="filter:brightness(1.15)">{{ dueLabel }}</button>
+    <button onClick="{{ addTask }}" style="flex:none;width:84px;box-sizing:border-box;display:flex;align-items:flex-end;padding:0 0 7px 12px;border:none;border-radius:0 24px 24px 0;background:#FF9900;color:#000000;cursor:pointer;font:600 16px 'Antonio',sans-serif;letter-spacing:.04em;white-space:nowrap" style-active="filter:brightness(1.15)">+ Task</button>
+  </div>
+</sc-if>
+</div>
+<sc-if value="{{ moreOn }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ toggleMore }}" style="position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.6)"></div>
+  <div style="position:fixed;right:10px;top:calc(max(8px,env(safe-area-inset-top)) + 50px);z-index:96;width:230px;display:flex;flex-direction:column;gap:4px;padding:6px;background:#000000;border:2px solid #FF9900;border-radius:0 14px 14px 0">
+    <span style="padding:2px 6px 4px;font:400 13px 'Antonio',sans-serif;letter-spacing:.08em;color:#FFCC99">Stardate {{ stardate }} · {{ doneLabel }}</span>
+    <button onClick="{{ phPrev }}" style="height:44px;padding:0 14px 6px;display:flex;align-items:flex-end;border:none;border-radius:0 22px 22px 0;background:#CC99CC;color:#000000;cursor:pointer;font:600 16px 'Antonio',sans-serif;letter-spacing:.04em;white-space:nowrap" style-active="filter:brightness(1.15)">Prev week</button>
+    <button onClick="{{ phNext }}" style="height:44px;padding:0 14px 6px;display:flex;align-items:flex-end;border:none;border-radius:0 22px 22px 0;background:#9999CC;color:#000000;cursor:pointer;font:600 16px 'Antonio',sans-serif;letter-spacing:.04em;white-space:nowrap" style-active="filter:brightness(1.15)">Next week</button>
+    <button onClick="{{ phAuto }}" style="height:44px;padding:0 14px 6px;display:flex;align-items:flex-end;border:none;border-radius:0 22px 22px 0;background:#99CCFF;color:#000000;cursor:pointer;font:600 16px 'Antonio',sans-serif;letter-spacing:.04em;white-space:nowrap" style-active="filter:brightness(1.15)">{{ autoRailLabel }}</button>
+    <button onClick="{{ phLog }}" style="height:44px;padding:0 14px 6px;display:flex;align-items:flex-end;border:none;border-radius:0 22px 22px 0;background:#CC6666;color:#000000;cursor:pointer;font:600 16px 'Antonio',sans-serif;letter-spacing:.04em;white-space:nowrap" style-active="filter:brightness(1.15)">{{ logLabel }}</button>
+    <button onClick="{{ phHide }}" style="height:44px;padding:0 14px 6px;display:flex;align-items:flex-end;border:none;border-radius:0 22px 22px 0;background:{{ hideBg }};color:#000000;cursor:pointer;font:600 16px 'Antonio',sans-serif;letter-spacing:.04em;white-space:nowrap" style-active="filter:brightness(1.15)">{{ hideLabel }}</button>
+  </div>
+</sc-if>
+<sc-if value="{{ hasMenu }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ closeMenu }}" onContextMenu="{{ closeMenu }}" style="position:fixed;inset:0;z-index:95;background:{{ menuScrim }}"></div>
+  <div style="position:fixed;left:{{ menuL }};top:{{ menuT }};right:{{ menuR }};bottom:{{ menuB }};z-index:96;width:{{ menuW }};max-height:100dvh;overflow:auto;box-sizing:border-box;display:flex;flex-direction:column;gap:4px;padding:6px;background:#000000;border:2px solid #FF9900;border-radius:0 14px 14px 0;box-shadow:0 10px 28px rgba(0,0,0,.5)">
+    <span style="padding:2px 6px 4px;font:400 13px 'Antonio',sans-serif;letter-spacing:.08em;color:#9999CC;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ menuName }}</span>
+    <button onClick="{{ menuRename }}" style="flex:none;height:{{ menuBtnH }}px;padding:0 10px;display:flex;align-items:center;border:none;border-radius:0 {{ menuBtnR }}px {{ menuBtnR }}px 0;background:#9999CC;color:#000000;cursor:pointer;font:600 15px 'Antonio',sans-serif;letter-spacing:.04em" style-hover="filter:brightness(1.15)">Rename</button>
+    <button onClick="{{ menuToggleCollapse }}" style="flex:none;height:{{ menuBtnH }}px;padding:0 10px;display:flex;align-items:center;border:none;border-radius:0 {{ menuBtnR }}px {{ menuBtnR }}px 0;background:#CC99CC;color:#000000;cursor:pointer;font:600 15px 'Antonio',sans-serif;letter-spacing:.04em" style-hover="filter:brightness(1.15)">{{ menuCollapseLabel }}</button>
+    <button onClick="{{ menuToggleFocus }}" title="Dim every other project on Day, Week and Span so this one's schedule and the free gaps stand out" style="flex:none;height:{{ menuBtnH }}px;padding:0 10px;display:flex;align-items:center;border:none;border-radius:0 {{ menuBtnR }}px {{ menuBtnR }}px 0;background:#FFCC99;color:#000000;cursor:pointer;font:600 15px 'Antonio',sans-serif;letter-spacing:.04em" style-hover="filter:brightness(1.15)">{{ menuFocusLabel }}</button>
+    <button onClick="{{ menuImport }}" style="flex:none;height:{{ menuBtnH }}px;padding:0 10px;display:flex;align-items:center;border:none;border-radius:0 {{ menuBtnR }}px {{ menuBtnR }}px 0;background:#99CCFF;color:#000000;cursor:pointer;font:600 15px 'Antonio',sans-serif;letter-spacing:.04em" style-hover="filter:brightness(1.15)">Import tasks</button>
+    <div style="display:flex;flex-direction:column;gap:6px;padding:6px 4px">
+      <span style="font:400 13px 'Antonio',sans-serif;letter-spacing:.08em;color:#9999CC">Colour</span>
+      <div style="display:grid;grid-template-columns:repeat(8,{{ swS }}px);gap:{{ swGap }}px">
+        <sc-for list="{{ menuColors }}" as="c" hint-placeholder-count="8">
+          <button onClick="{{ c.pick }}" title="Set colour" style="width:{{ swS }}px;height:{{ swS }}px;padding:0;border-radius:999px;border:2px solid {{ c.ring }};background:{{ c.bg }};cursor:pointer" style-hover="filter:brightness(1.2)"></button>
+        </sc-for>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:6px;padding:2px 4px 2px">
+      <span style="font:400 13px 'Antonio',sans-serif;letter-spacing:.08em;color:#9999CC">Time windows · pick any</span>
+      <div style="display:flex;flex-wrap:wrap;gap:4px">
+        <sc-for list="{{ menuWins }}" as="w" hint-placeholder-count="3">
+          <button onClick="{{ w.pick }}" title="{{ w.tip }}" style="height:26px;padding:0 9px;border-radius:999px;border:1.5px solid {{ w.border }};background:{{ w.bg }};color:{{ w.color }};cursor:pointer;font:500 13px 'Antonio',sans-serif">{{ w.name }}</button>
+        </sc-for>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:6px;padding:2px 4px 6px">
+      <span style="font:400 13px 'Antonio',sans-serif;letter-spacing:.08em;color:#9999CC">Deadline</span>
+      <input type="date" value="{{ menuDeadline }}" onChange="{{ menuSetDeadline }}" style="height:28px;box-sizing:border-box;padding:0 6px;border-radius:5px;border:1.5px solid #555577;background:#111111;font:500 15px 'Antonio',sans-serif">
+    </div>
+    <button onClick="{{ menuToggleDone }}" style="flex:none;height:{{ menuBtnH }}px;padding:0 10px;display:flex;align-items:center;border:none;border-radius:0 {{ menuBtnR }}px {{ menuBtnR }}px 0;background:#FF9966;color:#000000;cursor:pointer;font:600 15px 'Antonio',sans-serif;letter-spacing:.04em" style-hover="filter:brightness(1.15)">{{ menuDoneLabel }}</button>
+    <button onClick="{{ menuDelete }}" style="flex:none;height:{{ menuBtnH }}px;padding:0 10px;display:flex;align-items:center;border:none;border-radius:0 {{ menuBtnR }}px {{ menuBtnR }}px 0;background:#CC6666;color:#000000;cursor:pointer;font:600 15px 'Antonio',sans-serif;letter-spacing:.04em" style-hover="filter:brightness(1.15)">Delete project</button>
+  </div>
+</sc-if>
+<sc-if value="{{ hasImport }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ closeImport }}" style="position:fixed;inset:0;z-index:97;background:rgba(0,0,0,.6)"></div>
+  <div style="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:98;width:min(440px,calc(100vw - 32px));box-sizing:border-box;display:flex;flex-direction:column;gap:10px;padding:16px;background:#000000;border:2px solid #99CCFF;border-radius:0 22px 22px 0">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">
+      <span style="font:700 22px/1 'Antonio',sans-serif;letter-spacing:.04em;color:#99CCFF">Import tasks</span>
+      <span style="font:400 13px 'Antonio',sans-serif;letter-spacing:.08em;color:#9999CC;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ importName }}</span>
+    </div>
+    <textarea ref="{{ importRef }}" autoFocus="{{ true }}" value="{{ importText }}" onChange="{{ setImportText }}" onKeyDown="{{ importKey }}" placeholder="One task per line&#10;Draft intro 45m&#10;Call Sam 1h tomorrow 14:30&#10;Review notes Fri | Check Q3 numbers&#10;Stand-up 15m 9am&#10;  Indented lines add notes to the task above" style="min-height:180px;resize:vertical;box-sizing:border-box;padding:10px;border-radius:6px;border:1.5px solid #555577;background:#111111;color:#FFCC99;font:500 16px/1.5 'Antonio',sans-serif;text-transform:none;outline:none"></textarea>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <span style="font:400 13px 'Antonio',sans-serif;letter-spacing:.06em;color:#9999CC">{{ importHint }}</span>
+      <div style="display:flex;gap:5px">
+        <button onClick="{{ copyFormat }}" title="Copy a description of this format to paste into an LLM" style="height:32px;padding:0 12px;border:1.5px solid #99CCFF;border-radius:16px;background:transparent;color:#99CCFF;cursor:pointer;font:600 15px 'Antonio',sans-serif;letter-spacing:.04em;white-space:nowrap" style-hover="background:#99CCFF22">{{ copyLabel }}</button>
+        <button onClick="{{ closeImport }}" style="height:32px;padding:0 14px;border:none;border-radius:16px 0 0 16px;background:#9999CC;color:#000000;cursor:pointer;font:600 15px 'Antonio',sans-serif;letter-spacing:.04em" style-hover="filter:brightness(1.15)">Cancel</button>
+        <button onClick="{{ doImport }}" style="height:32px;padding:0 14px;border:none;border-radius:0 16px 16px 0;background:#99CCFF;color:#000000;cursor:pointer;font:600 15px 'Antonio',sans-serif;letter-spacing:.04em;opacity:{{ importOpacity }}" style-hover="filter:brightness(1.15)">Import</button>
+      </div>
+    </div>
+  </div>
+</sc-if>
+<sc-if value="{{ hasGhost }}" hint-placeholder-val="{{ false }}">
+  <div style="position:fixed;left:{{ ghostX }}px;top:{{ ghostY }}px;width:{{ ghostW }}px;height:{{ ghostH }}px;z-index:100;pointer-events:none;box-sizing:border-box;display:flex;align-items:{{ ghostAlign }};gap:8px;padding:{{ ghostPad }};border-radius:0 22px 22px 0;background:{{ ghostBg }};color:#000000;border-top:1.5px solid #FFFFFF;border-right:1.5px solid #FFFFFF;border-bottom:1.5px solid #FFFFFF;border-left:{{ ghostLw }} solid #000000;padding-left:{{ ghostPl }};box-shadow:0 10px 28px rgba(0,0,0,.22);transform:rotate(-1.2deg);overflow:hidden">
+    <span style="flex:1;min-width:0;font:500 15px/1.25 'Antonio',sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ ghostTitle }}</span>
+    <span style="flex:none;font:400 13.5px/1.25 'Antonio',sans-serif;color:#000000">{{ ghostDur }}</span>
+  </div>
+</sc-if>
+<sc-if value="{{ hasEdit }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ closeEdit }}" style="position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.6)"></div>
+  <aside style="position:fixed;top:0;right:0;bottom:0;z-index:90;width:{{ edW }};box-sizing:border-box;overflow:auto;display:flex;flex-direction:column;gap:20px;padding:22px 20px 40px;background:#000000;border-left:1.5px solid #FF9900;box-shadow:-12px 0 32px rgba(0,0,0,.12)">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <span style="display:flex;align-items:center;gap:8px;font:500 13px 'Antonio',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#9999CC"><span style="width:10px;height:10px;border-radius:3px;background:{{ ed.swatch }};border:1.5px solid {{ ed.swatchBorder }}"></span><span>Task</span><span style="color:#555577">·</span><span style="color:#FFFFFF;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ ed.projName }}</span></span>
+      <button onClick="{{ closeEdit }}" title="Close" style="width:32px;height:32px;border-radius:999px;border:1.5px solid #555577;background:transparent;cursor:pointer;font:600 18px/1 'Antonio',sans-serif">×</button>
+    </div>
+    <input value="{{ ed.title }}" onChange="{{ ed.onTitle }}" placeholder="Untitled" style="width:100%;box-sizing:border-box;padding:6px 0;border:none;border-bottom:1.5px solid #FF9900;background:transparent;font:600 24px/1.2 'Antonio',sans-serif;outline:none">
+    <section style="display:flex;flex-direction:column;gap:8px">
+      <span style="font:500 13px 'Antonio',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#9999CC">Notes</span>
+      <textarea value="{{ ed.notes }}" onChange="{{ ed.onNotes }}" placeholder="Details, links, context…" rows="4" style="width:100%;box-sizing:border-box;min-height:84px;padding:8px 10px;border-radius:6px;border:1.5px solid #555577;background:#111111;color:#FFFFFF;font:400 15px/1.45 system-ui,sans-serif;resize:vertical;outline:none;field-sizing:content;max-height:320px"></textarea>
+    </section>
+    <sc-if value="{{ ed.hasInst }}" hint-placeholder-val="{{ false }}">
+      <section style="display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:8px;background:#111111">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px">
+          <label title="Set an exact start — pins it there and moves later tasks out of the way" style="display:flex;align-items:center;gap:6px;white-space:nowrap;font:600 15px 'Antonio',sans-serif">{{ ed.dayLabel }} · at
+            <input type="time" step="300" value="{{ ed.startVal }}" onChange="{{ ed.onStart }}" style="height:28px;box-sizing:border-box;padding:0 6px;border-radius:5px;border:1.5px solid #FF9900;background:#000000;color:#FF9900;font:600 15px 'Antonio',sans-serif">
+          </label>
+          <span style="display:flex;gap:6px;white-space:nowrap">
+            <button onClick="{{ ed.togglePin }}" style="height:30px;padding:0 10px;white-space:nowrap;border-radius:999px;border:1.5px solid #FF9900;background:{{ ed.pinBg }};color:{{ ed.pinColor }};cursor:pointer;font:600 14px 'Antonio',sans-serif">{{ ed.pinLabel }}</button>
+            <button onClick="{{ ed.toggleDone }}" style="display:flex;align-items:center;gap:6px;height:30px;padding:0 10px;white-space:nowrap;border-radius:999px;border:1.5px solid #FF9900;background:{{ ed.doneBg }};color:{{ ed.doneColor }};cursor:pointer;font:600 14px 'Antonio',sans-serif">{{ ed.doneLabel }}</button>
+          </span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+          <span style="font:500 13px 'Antonio',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#9999CC">Move to</span>
+          <button onClick="{{ ed.moveEnd }}" title="Move to the end of this day's schedule" style="height:28px;padding:0 9px;border-radius:999px;border:1.5px solid #555577;background:#111111;cursor:pointer;font:500 14px 'Antonio',sans-serif">{{ ed.endLabel }}</button>
+          <button onClick="{{ ed.moveTomorrow }}" style="height:28px;padding:0 9px;border-radius:999px;border:1.5px solid #555577;background:#111111;cursor:pointer;font:500 14px 'Antonio',sans-serif">{{ ed.nextDayLabel }}</button>
+          <button onClick="{{ ed.moveWeek }}" style="height:28px;padding:0 9px;border-radius:999px;border:1.5px solid #555577;background:#111111;cursor:pointer;font:500 14px 'Antonio',sans-serif">+1 week</button>
+          <input type="date" value="" onChange="{{ ed.onMoveDate }}" style="height:28px;box-sizing:border-box;padding:0 6px;border-radius:5px;border:1.5px solid #555577;background:#111111;font:500 15px 'Antonio',sans-serif">
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px">
+          <sc-if value="{{ ed.isRep }}" hint-placeholder-val="{{ false }}">
+            <button onClick="{{ ed.skip }}" style="height:28px;padding:0 9px;border-radius:999px;border:1.5px solid #FF9900;background:transparent;cursor:pointer;font:600 14px 'Antonio',sans-serif">{{ ed.skipLabel }}</button>
+          </sc-if>
+          <button onClick="{{ ed.unschedule }}" style="height:28px;padding:0 9px;border-radius:999px;border:1.5px solid #555577;background:transparent;cursor:pointer;font:500 14px 'Antonio',sans-serif">{{ ed.unschedLabel }}</button>
+        </div>
+      </section>
+    </sc-if>
+    <sc-if value="{{ ed.noInst }}" hint-placeholder-val="{{ false }}">
+      <section style="display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:8px;background:#111111">
+        <span style="font:500 13px 'Antonio',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#9999CC">Schedule</span>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+          <div style="flex:none;display:flex;gap:3px;height:32px">
+            <button onClick="{{ ed.schedToday }}" style="padding:0 12px 0 14px;border:none;border-radius:16px 0 0 16px;background:#FF9966;color:#000000;cursor:pointer;font:600 14px 'Antonio',sans-serif;letter-spacing:.04em" style-hover="filter:brightness(1.15)">Today</button>
+            <button onClick="{{ ed.schedTomorrow }}" style="padding:0 14px 0 12px;border:none;border-radius:0 16px 16px 0;background:#9999CC;color:#000000;cursor:pointer;font:600 14px 'Antonio',sans-serif;letter-spacing:.04em" style-hover="filter:brightness(1.15)">Tomorrow</button>
+          </div>
+          <input type="date" value="{{ ed.sDate }}" onChange="{{ ed.onSDate }}" style="height:32px;box-sizing:border-box;padding:0 6px;border-radius:5px;border:1.5px solid #555577;background:#111111;font:500 15px 'Antonio',sans-serif">
+          <input type="time" step="300" value="{{ ed.sTime }}" onChange="{{ ed.onSTime }}" style="height:32px;box-sizing:border-box;padding:0 6px;border-radius:5px;border:1.5px solid #555577;background:#111111;font:500 15px 'Antonio',sans-serif">
+          <button onClick="{{ ed.schedule }}" style="height:32px;padding:0 12px;border-radius:999px;border:1.5px solid #FF9900;background:#FF9900;color:#000000;cursor:pointer;font:600 14px 'Antonio',sans-serif">Schedule</button>
+          <sc-if value="{{ ed.isRep }}" hint-placeholder-val="{{ false }}">
+            <button onClick="{{ ed.skip }}" style="height:32px;padding:0 12px;border-radius:999px;border:1.5px solid #FF9900;background:transparent;cursor:pointer;font:600 14px 'Antonio',sans-serif">{{ ed.skipLabel }}</button>
+          </sc-if>
+          <sc-if value="{{ ed.isMissed }}" hint-placeholder-val="{{ false }}">
+            <button onClick="{{ ed.unscheduleMissed }}" title="Lift the missed slot off the timeline and drop it from Due" style="height:32px;padding:0 12px;border-radius:999px;border:1.5px solid #CC4444;background:transparent;color:#CC4444;cursor:pointer;font:600 14px 'Antonio',sans-serif" style-hover="background:#222233;color:#FF9900">Unschedule missed</button>
+          </sc-if>
+          <sc-if value="{{ ed.canUnschedAll }}" hint-placeholder-val="{{ false }}">
+            <button onClick="{{ ed.unscheduleAll }}" title="Remove every upcoming scheduled copy of this task" style="height:32px;padding:0 12px;border-radius:999px;border:1.5px solid #555577;background:transparent;cursor:pointer;font:500 14px 'Antonio',sans-serif" style-hover="background:#222233;color:#FF9900">{{ ed.unschedLabel }}</button>
+          </sc-if>
+        </div>
+      </section>
+    </sc-if>
+    <sc-if value="{{ ed.hasAuto }}" hint-placeholder-val="{{ false }}">
+      <section style="display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:0 14px 14px 0;background:#111111;border-left:6px solid #99CCFF">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 8px;padding-bottom:2px">
+          <span style="font:500 13px 'Antonio',sans-serif;letter-spacing:.08em;color:#99CCFF">Auto-place</span>
+          <span style="font:400 13px 'Antonio',sans-serif;letter-spacing:.04em;color:#9999CC">{{ ed.autoWin }}</span>
+        </div>
+        <sc-for list="{{ ed.autoOpts }}" as="o" hint-placeholder-count="4">
+          <button onClick="{{ o.go }}" disabled="{{ o.off }}" style="display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:34px;padding:0 14px 0 12px;border:none;border-radius:0 17px 17px 0;background:{{ o.bg }};color:{{ o.color }};cursor:{{ o.cursor }};font:600 15px 'Antonio',sans-serif;letter-spacing:.04em;text-align:left" style-hover="filter:brightness(1.15)">
+            <span>{{ o.label }}</span>
+            <span style="font:500 14px 'Antonio',sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap">{{ o.when }}</span>
+          </button>
+        </sc-for>
+        <button onClick="{{ ed.openAuto }}" style="align-self:flex-start;margin-top:4px;padding:0;border:none;background:transparent;cursor:pointer;font:500 13.5px 'Antonio',sans-serif;color:#99CCFF;text-decoration:underline;text-underline-offset:2px" style-hover="color:#FF9900">{{ ed.autoLink }}</button>
+      </section>
+    </sc-if>
+    <section style="display:flex;flex-direction:column;gap:8px">
+      <span style="font:500 13px 'Antonio',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#9999CC">Project</span>
+      <select value="{{ ed.project }}" onChange="{{ ed.onProject }}" style="height:34px;border-radius:6px;border:1.5px solid #555577;background:#111111;padding:0 8px;font:500 15px 'Antonio',sans-serif">
+        <sc-for list="{{ projOptions }}" as="o" hint-placeholder-count="3"><option value="{{ o.id }}">{{ o.name }}</option></sc-for>
+        <option value="__new">+ New project…</option>
+      </select>
+    </section>
+    <section style="display:flex;flex-direction:column;gap:8px">
+      <span style="font:500 13px 'Antonio',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#9999CC">Length</span>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+        <input type="number" min="5" step="5" value="{{ ed.dur }}" onChange="{{ ed.onDur }}" style="width:70px;height:30px;box-sizing:border-box;padding:0 8px;border-radius:5px;border:1.5px solid #555577;background:#111111;font:500 15px 'Antonio',sans-serif">
+        <span style="font:500 14px 'Antonio',sans-serif;color:#9999CC">min</span>
+        <sc-for list="{{ ed.durChips }}" as="c" hint-placeholder-count="5">
+          <button onClick="{{ c.set }}" style="height:30px;padding:0 9px;border-radius:999px;border:1.5px solid {{ c.border }};background:{{ c.bg }};color:{{ c.color }};cursor:pointer;font:500 14px 'Antonio',sans-serif">{{ c.label }}</button>
+        </sc-for>
+      </div>
+    </section>
+    <section style="display:flex;flex-direction:column;gap:10px">
+      <span style="font:500 13px 'Antonio',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#9999CC">Repeat</span>
+      <div style="display:flex;border:1.5px solid #FF9900;border-radius:6px;overflow:hidden;align-self:flex-start">
+        <button onClick="{{ ed.setOnce }}" style="height:30px;padding:0 12px;border:none;background:{{ ed.kOnce.bg }};color:{{ ed.kOnce.color }};cursor:pointer;font:600 14px 'Antonio',sans-serif">Once</button>
+        <button onClick="{{ ed.setDays }}" style="height:30px;padding:0 12px;border:none;border-left:1.5px solid #FF9900;background:{{ ed.kDays.bg }};color:{{ ed.kDays.color }};cursor:pointer;font:600 14px 'Antonio',sans-serif">On days</button>
+        <button onClick="{{ ed.setEvery }}" style="height:30px;padding:0 12px;border:none;border-left:1.5px solid #FF9900;background:{{ ed.kEvery.bg }};color:{{ ed.kEvery.color }};cursor:pointer;font:600 14px 'Antonio',sans-serif">Every…</button>
+      </div>
+      <sc-if value="{{ ed.isDays }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-wrap:wrap;gap:5px">
+          <sc-for list="{{ ed.dayBtns }}" as="d" hint-placeholder-count="7">
+            <button onClick="{{ d.toggle }}" style="width:36px;height:32px;border-radius:999px;border:1.5px solid {{ d.border }};background:{{ d.bg }};color:{{ d.color }};cursor:pointer;font:600 14px 'Antonio',sans-serif">{{ d.label }}</button>
+          </sc-for>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;font:500 14px 'Antonio',sans-serif">
+          <span>Every</span>
+          <input type="number" min="1" max="52" value="{{ ed.wk }}" onChange="{{ ed.onWk }}" style="width:56px;height:30px;box-sizing:border-box;padding:0 8px;border-radius:5px;border:1.5px solid #555577;background:#111111;font:500 15px 'Antonio',sans-serif">
+          <span>week(s)</span>
+          <sc-if value="{{ ed.wkMulti }}" hint-placeholder-val="{{ false }}">
+            <span style="color:#9999CC">starting</span>
+            <input type="date" value="{{ ed.wkFrom }}" onChange="{{ ed.onWkFrom }}" style="height:30px;box-sizing:border-box;padding:0 6px;border-radius:5px;border:1.5px solid #555577;background:#111111;font:500 15px 'Antonio',sans-serif">
+          </sc-if>
+        </div>
+        <sc-if value="{{ ed.wkMulti }}" hint-placeholder-val="{{ false }}">
+          <span style="font:400 13.5px 'Antonio',sans-serif;letter-spacing:.03em;color:#99CCFF">{{ ed.wkNext }}</span>
+        </sc-if>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;font:500 14px 'Antonio',sans-serif">
+          <span>At</span>
+          <input type="time" step="300" value="{{ ed.prefAt }}" onChange="{{ ed.onPrefAt }}" style="height:30px;box-sizing:border-box;padding:0 6px;border-radius:5px;border:1.5px solid #555577;background:#111111;font:500 15px 'Antonio',sans-serif">
+          <sc-if value="{{ ed.hasSetCur }}" hint-placeholder-val="{{ false }}">
+            <button onClick="{{ ed.setCur }}" style="height:30px;padding:0 10px;border-radius:999px;border:1.5px solid #FF9900;background:#111111;color:#FF9900;cursor:pointer;font:600 14px 'Antonio',sans-serif">{{ ed.setCurLabel }}</button>
+          </sc-if>
+          <span style="color:#9999CC">{{ ed.prefAtHint }}</span>
+        </div>
+      </sc-if>
+      <sc-if value="{{ ed.isEvery }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;font:500 14px 'Antonio',sans-serif">
+          <span>Every</span>
+          <input type="number" min="1" value="{{ ed.every }}" onChange="{{ ed.onEvery }}" style="width:56px;height:30px;box-sizing:border-box;padding:0 8px;border-radius:5px;border:1.5px solid #555577;background:#111111;font:500 15px 'Antonio',sans-serif">
+          <select value="{{ ed.unit }}" onChange="{{ ed.onUnit }}" style="height:30px;border-radius:5px;border:1.5px solid #555577;background:#111111;padding:0 6px">
+            <option value="day">days</option><option value="week">weeks</option><option value="month">months</option><option value="year">years</option>
+          </select>
+          <span style="color:#9999CC">last done</span>
+          <input type="date" value="{{ ed.lastDone }}" onChange="{{ ed.onLast }}" style="height:30px;box-sizing:border-box;padding:0 6px;border-radius:5px;border:1.5px solid #555577;background:#111111;font:500 15px 'Antonio',sans-serif">
+        </div>
+      </sc-if>
+      <sc-if value="{{ ed.showDue }}" hint-placeholder-val="{{ true }}">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;font:500 14px 'Antonio',sans-serif">
+          <span>Deadline</span>
+          <input type="date" value="{{ ed.dueBy }}" onChange="{{ ed.onDueBy }}" style="height:30px;box-sizing:border-box;padding:0 6px;border-radius:5px;border:1.5px solid #555577;background:#111111;font:500 15px 'Antonio',sans-serif">
+        </div>
+      </sc-if>
+      <p style="margin:0;font:400 14px/1.5 'Antonio',sans-serif;color:#9999CC;text-wrap:pretty">{{ ed.repHint }}</p>
+    </section>
+    <button onClick="{{ ed.deleteTask }}" style="align-self:flex-start;margin-top:auto;height:32px;padding:0 12px;border-radius:999px;border:1.5px solid #FF3333;background:transparent;color:#FF6666;cursor:pointer;font:600 14px 'Antonio',sans-serif">Delete task</button>
+  </aside>
+</sc-if>
+<sc-if value="{{ hasAuto }}" hint-placeholder-val="{{ false }}">
+  <aside style="position:fixed;top:0;left:0;bottom:0;z-index:90;width:{{ apW }};box-sizing:border-box;display:flex;flex-direction:column;background:#000000;border-right:2px solid #99CCFF;box-shadow:12px 0 32px rgba(0,0,0,.5)">
+    <div style="flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:22px;padding:22px 20px 24px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="flex:none;width:16px;height:28px;border-radius:14px 0 0 14px;background:#99CCFF"></span>
+          <h2 style="margin:0;font:700 28px/1 'Antonio',sans-serif;letter-spacing:.04em;color:#99CCFF">Auto-schedule</h2>
+        </div>
+        <button onClick="{{ closeAuto }}" title="Close" style="width:32px;height:32px;border-radius:999px;border:1.5px solid #555577;background:transparent;cursor:pointer;font:600 18px/1 'Antonio',sans-serif">×</button>
+      </div>
+      <p style="margin:-10px 0 0;font:400 14px/1.5 'Antonio',sans-serif;color:#9999CC;text-wrap:pretty">Places unscheduled tasks into free time inside each project's window, in project order. Dashed blocks on the timeline are the preview. Nothing changes until you place them.</p>
+      <section style="display:flex;flex-direction:column;gap:8px">
+        <span style="font:500 13px 'Antonio',sans-serif;letter-spacing:.08em;color:#9999CC">Schedule</span>
+        <div style="display:flex;flex-wrap:wrap;gap:6px">
+          <sc-for list="{{ aScope }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.set }}" style="height:30px;padding:0 10px;border-radius:999px;border:1.5px solid {{ o.border }};background:{{ o.bg }};color:{{ o.color }};cursor:pointer;font:500 14px 'Antonio',sans-serif">{{ o.label }}</button></sc-for>
+        </div>
+      </section>
+      <section style="display:flex;flex-direction:column;gap:8px">
+        <span style="font:500 13px 'Antonio',sans-serif;letter-spacing:.08em;color:#9999CC">Range</span>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px">
+          <sc-for list="{{ aFrom }}" as="o" hint-placeholder-count="2"><button onClick="{{ o.set }}" style="height:30px;padding:0 10px;border-radius:999px;border:1.5px solid {{ o.border }};background:{{ o.bg }};color:{{ o.color }};cursor:pointer;font:500 14px 'Antonio',sans-serif">{{ o.label }}</button></sc-for>
+          <span style="padding:0 4px;font:500 14px 'Antonio',sans-serif;color:#9999CC">for</span>
+          <sc-for list="{{ aSpan }}" as="o" hint-placeholder-count="4"><button onClick="{{ o.set }}" style="height:30px;padding:0 10px;border-radius:999px;border:1.5px solid {{ o.border }};background:{{ o.bg }};color:{{ o.color }};cursor:pointer;font:500 14px 'Antonio',sans-serif">{{ o.label }}</button></sc-for>
+        </div>
+      </section>
+      <section style="display:flex;flex-direction:column;gap:8px">
+        <span style="font:500 13px 'Antonio',sans-serif;letter-spacing:.08em;color:#9999CC">Time windows</span>
+        <sc-for list="{{ aWins }}" as="w" hint-placeholder-count="3">
+          <div style="display:flex;flex-direction:column;gap:8px;padding:10px 12px;background:#111111;border-left:6px solid #99CCFF;border-radius:0 14px 14px 0">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px">
+              <span style="font:700 17px 'Antonio',sans-serif;letter-spacing:.04em;color:#FFCC99">{{ w.name }}</span>
+              <span style="display:flex;align-items:center;gap:6px">
+                <input type="time" step="900" value="{{ w.s }}" onChange="{{ w.onS }}" style="height:30px;box-sizing:border-box;padding:0 6px;border-radius:5px;border:1.5px solid #555577;background:#000000;font:500 15px 'Antonio',sans-serif">
+                <span style="color:#9999CC">–</span>
+                <input type="time" step="900" value="{{ w.e }}" onChange="{{ w.onE }}" style="height:30px;box-sizing:border-box;padding:0 6px;border-radius:5px;border:1.5px solid #555577;background:#000000;font:500 15px 'Antonio',sans-serif">
+              </span>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:4px">
+              <sc-for list="{{ w.days }}" as="d" hint-placeholder-count="7"><button onClick="{{ d.toggle }}" style="width:32px;height:28px;padding:0;border-radius:999px;border:1.5px solid {{ d.border }};background:{{ d.bg }};color:{{ d.color }};cursor:pointer;font:600 13px 'Antonio',sans-serif">{{ d.label }}</button></sc-for>
+              <span style="margin-left:auto;font:400 13px 'Antonio',sans-serif;color:#9999CC">{{ w.used }}</span>
+            </div>
+          </div>
+        </sc-for>
+      </section>
+      <section style="display:flex;flex-direction:column;gap:8px">
+        <span style="font:500 13px 'Antonio',sans-serif;letter-spacing:.08em;color:#9999CC">Projects · windows (pick any) · deadline</span>
+        <sc-for list="{{ aProjs }}" as="p" hint-placeholder-count="3">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:34px">
+            <span style="flex:none;width:12px;height:22px;border-radius:6px 0 0 6px;background:{{ p.swatch }}"></span>
+            <span style="flex:1 1 80px;min-width:0;font:700 16px 'Antonio',sans-serif;letter-spacing:.04em;color:{{ p.swatch }};overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ p.name }}</span>
+            <span style="flex:none;font:400 13px 'Antonio',sans-serif;color:#9999CC">{{ p.count }}</span>
+            <span style="flex:none;display:flex;gap:4px"><sc-for list="{{ p.wins }}" as="w" hint-placeholder-count="3"><button onClick="{{ w.toggle }}" style="height:26px;padding:0 8px;border-radius:999px;border:1.5px solid {{ w.border }};background:{{ w.bg }};color:{{ w.color }};cursor:pointer;font:500 13px 'Antonio',sans-serif">{{ w.name }}</button></sc-for></span>
+            <input type="date" value="{{ p.dl }}" onChange="{{ p.onDl }}" title="Project deadline (optional)" style="flex:none;height:30px;box-sizing:border-box;padding:0 6px;border-radius:5px;border:1.5px solid #555577;background:#111111;font:500 14px 'Antonio',sans-serif">
+          </div>
+        </sc-for>
+      </section>
+      <section style="display:flex;flex-direction:column;gap:10px">
+        <span style="font:500 13px 'Antonio',sans-serif;letter-spacing:.08em;color:#9999CC">Spread</span>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px">
+          <sc-for list="{{ aMode }}" as="o" hint-placeholder-count="2"><button onClick="{{ o.set }}" style="height:30px;padding:0 10px;border-radius:999px;border:1.5px solid {{ o.border }};background:{{ o.bg }};color:{{ o.color }};cursor:pointer;font:500 14px 'Antonio',sans-serif">{{ o.label }}</button></sc-for>
+          <span style="font:400 13px 'Antonio',sans-serif;color:#9999CC">{{ modeHint }}</span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px">
+          <span style="width:82px;font:500 14px 'Antonio',sans-serif;color:#FFCC99">Daily cap</span>
+          <sc-for list="{{ aCap }}" as="o" hint-placeholder-count="5"><button onClick="{{ o.set }}" style="height:28px;padding:0 9px;border-radius:999px;border:1.5px solid {{ o.border }};background:{{ o.bg }};color:{{ o.color }};cursor:pointer;font:500 14px 'Antonio',sans-serif">{{ o.label }}</button></sc-for>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px">
+          <span style="width:82px;font:500 14px 'Antonio',sans-serif;color:#FFCC99">Buffer</span>
+          <sc-for list="{{ aBuf }}" as="o" hint-placeholder-count="4"><button onClick="{{ o.set }}" style="height:28px;padding:0 9px;border-radius:999px;border:1.5px solid {{ o.border }};background:{{ o.bg }};color:{{ o.color }};cursor:pointer;font:500 14px 'Antonio',sans-serif">{{ o.label }}</button></sc-for>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px">
+          <span style="width:82px;font:500 14px 'Antonio',sans-serif;color:#FFCC99">Keep free</span>
+          <sc-for list="{{ aSlack }}" as="o" hint-placeholder-count="4"><button onClick="{{ o.set }}" style="height:28px;padding:0 9px;border-radius:999px;border:1.5px solid {{ o.border }};background:{{ o.bg }};color:{{ o.color }};cursor:pointer;font:500 14px 'Antonio',sans-serif">{{ o.label }}</button></sc-for>
+          <span style="font:400 13px 'Antonio',sans-serif;color:#9999CC">of each day's free time</span>
+        </div>
+      </section>
+      <sc-if value="{{ hasMissed }}" hint-placeholder-val="{{ false }}">
+        <section style="display:flex;flex-direction:column;gap:8px;padding:12px;background:#1A0F08;border-left:6px solid #FF9966;border-radius:0 14px 14px 0">
+          <div style="display:flex"><button onClick="{{ aMissed.set }}" style="height:30px;padding:0 12px;border-radius:999px;border:1.5px solid {{ aMissed.border }};background:{{ aMissed.bg }};color:{{ aMissed.color }};cursor:pointer;font:600 14px 'Antonio',sans-serif">{{ aMissed.label }}</button></div>
+          <span style="font:400 14px/1.5 'Antonio',sans-serif;color:#FFCC99;text-wrap:pretty">{{ missedHint }}</span>
+        </section>
+      </sc-if>
+      <section style="display:flex;flex-direction:column;gap:10px">
+        <span style="font:500 13px 'Antonio',sans-serif;letter-spacing:.08em;color:#9999CC">Preview · grey = already booked in window · blue = auto · click a day</span>
+        <sc-for list="{{ aDays }}" as="g" hint-placeholder-count="5">
+          <div style="display:flex;flex-direction:column;gap:4px">
+            <button onClick="{{ g.go }}" title="Show this day on the timeline" style="display:flex;align-items:center;gap:10px;padding:0;border:none;background:transparent;cursor:pointer;text-align:left" style-hover="filter:brightness(1.2)">
+              <span style="flex:none;width:72px;height:28px;box-sizing:border-box;padding:0 10px 3px;display:flex;align-items:flex-end;justify-content:flex-end;background:{{ g.tabBg }};color:#000000;font:600 14px 'Antonio',sans-serif;letter-spacing:.04em">{{ g.label }}</span>
+              <span style="flex:1;min-width:0;height:10px;background:#222233;display:flex"><span style="width:{{ g.baseW }};background:#555577"></span><span style="width:{{ g.autoW }};background:#99CCFF"></span></span>
+              <span style="flex:none;min-width:84px;text-align:right;font:400 14px 'Antonio',sans-serif;font-variant-numeric:tabular-nums;color:{{ g.metaC }}">{{ g.meta }}</span>
+            </button>
+            <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="0">
+              <div style="display:flex;align-items:center;gap:8px;margin-left:82px;min-height:24px">
+                <span style="flex:none;width:40px;font:600 14px 'Antonio',sans-serif;font-variant-numeric:tabular-nums;color:#99CCFF">{{ it.time }}</span>
+                <span style="flex:none;width:8px;height:16px;background:{{ it.swatch }}"></span>
+                <span style="flex:1;min-width:0;font:400 15px 'Antonio',sans-serif;color:#FFFFFF;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ it.title }}</span>
+                <sc-if value="{{ it.reflow }}" hint-placeholder-val="{{ false }}"><span style="flex:none;padding:1px 6px;border-radius:999px;background:#FF9966;color:#000000;font:700 12px/1.3 'Antonio',sans-serif">Reflow</span></sc-if>
+                <span style="flex:none;font:400 13px 'Antonio',sans-serif;color:#9999CC">{{ it.dur }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </sc-for>
+      </section>
+      <sc-if value="{{ hasUnfit }}" hint-placeholder-val="{{ false }}">
+        <section style="display:flex;flex-direction:column;gap:8px;padding:12px;background:#1A0A0A;border-left:6px solid #CC6666;border-radius:0 14px 14px 0">
+          <span style="font:700 17px 'Antonio',sans-serif;letter-spacing:.04em;color:#CC6666">{{ unfitTitle }}</span>
+          <sc-for list="{{ aUnfit }}" as="u" hint-placeholder-count="2">
+            <div style="display:flex;align-items:center;gap:8px;min-height:24px">
+              <span style="flex:none;width:8px;height:16px;background:{{ u.swatch }}"></span>
+              <span style="flex:1;min-width:0;font:400 15px 'Antonio',sans-serif;color:#FFFFFF;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ u.title }}</span>
+              <span style="flex:none;font:400 13px 'Antonio',sans-serif;color:#FF9966;white-space:nowrap">{{ u.why }}</span>
+            </div>
+          </sc-for>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;padding-top:4px">
+            <sc-for list="{{ aFixes }}" as="f" hint-placeholder-count="2"><button onClick="{{ f.set }}" style="height:28px;padding:0 10px;border-radius:999px;border:1.5px solid #CC6666;background:transparent;color:#FFCC99;cursor:pointer;font:500 14px 'Antonio',sans-serif" style-hover="background:#CC666633">{{ f.label }}</button></sc-for>
+          </div>
+        </section>
+      </sc-if>
+    </div>
+    <div style="flex:none;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:14px 20px 18px;border-top:2px solid #222233">
+      <span style="flex:1 1 200px;font:400 15px 'Antonio',sans-serif;letter-spacing:.04em;color:#FFCC99">{{ aSummary }}</span>
+      <div style="display:flex;gap:5px">
+        <button onClick="{{ closeAuto }}" style="height:34px;padding:0 14px;border:none;border-radius:17px 0 0 17px;background:#9999CC;color:#000000;cursor:pointer;font:600 15px 'Antonio',sans-serif;letter-spacing:.04em" style-hover="filter:brightness(1.15)">Cancel</button>
+        <button onClick="{{ doAuto }}" style="height:34px;padding:0 16px;border:none;border-radius:0 17px 17px 0;background:#99CCFF;color:#000000;cursor:pointer;font:600 15px 'Antonio',sans-serif;letter-spacing:.04em;opacity:{{ autoApplyOp }}" style-hover="filter:brightness(1.15)">{{ autoApplyLabel }}</button>
+      </div>
+    </div>
+  </aside>
+</sc-if>
+<sc-if value="{{ hasLog }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ closeLog }}" style="position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.6)"></div>
+  <aside style="position:fixed;top:0;right:0;bottom:0;z-index:90;width:{{ edW }};box-sizing:border-box;overflow:auto;display:flex;flex-direction:column;gap:20px;padding:22px 20px 40px;background:#000000;border-left:1.5px solid #FF9900;box-shadow:-12px 0 32px rgba(0,0,0,.12)">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <h2 style="margin:0;font:600 24px/1.2 'Antonio',sans-serif">Done log</h2>
+      <button onClick="{{ closeLog }}" title="Close" style="width:32px;height:32px;border-radius:999px;border:1.5px solid #555577;background:transparent;cursor:pointer;font:600 18px/1 'Antonio',sans-serif">×</button>
+    </div>
+    <p style="margin:0;font:400 14px/1.5 'Antonio',sans-serif;color:#9999CC;text-wrap:pretty">Finished one-off tasks stay in their project until midnight, then move here. Their blocks stay on past days. Restore puts a task back in its project as not done.</p>
+    <section style="display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:8px;background:#111111">
+      <span style="font:500 13px 'Antonio',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#9999CC">Auto-delete</span>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">
+        <sc-for list="{{ autoOpts }}" as="o" hint-placeholder-count="3">
+          <button onClick="{{ o.set }}" style="height:30px;padding:0 10px;border-radius:999px;border:1.5px solid {{ o.border }};background:{{ o.bg }};color:{{ o.color }};cursor:pointer;font:500 14px 'Antonio',sans-serif">{{ o.label }}</button>
+        </sc-for>
+      </div>
+      <span style="font:400 14px/1.5 'Antonio',sans-serif;color:#9999CC">{{ autoHint }}</span>
+    </section>
+    <sc-if value="{{ logEmpty }}" hint-placeholder-val="{{ false }}">
+      <div style="padding:8px 2px;font:500 15px 'Antonio',sans-serif;color:#9999CC">Nothing here yet. Tasks you finish will show up here the next day.</div>
+    </sc-if>
+    <sc-for list="{{ logGroups }}" as="g" hint-placeholder-count="2">
+      <section style="display:flex;flex-direction:column;gap:6px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding-bottom:6px;border-bottom:1px solid #333333">
+          <span style="font:600 16px 'Antonio',sans-serif">{{ g.label }}</span>
+          <span style="display:flex;align-items:baseline;gap:12px">
+            <span style="font:400 13.5px 'Antonio',sans-serif;color:#9999CC">{{ g.meta }}</span>
+            <button onClick="{{ g.remove }}" style="padding:0;border:none;background:transparent;cursor:pointer;font:500 13.5px 'Antonio',sans-serif;color:#FF6666;text-decoration:underline;text-underline-offset:2px">Delete day</button>
+          </span>
+        </div>
+        <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="2">
+          <div style="display:flex;align-items:center;gap:8px;min-height:38px;padding:0 4px 0 10px;box-sizing:border-box;border-radius:6px;background:#1A1A1A;border:1.5px solid #333333">
+            <span style="flex:none;width:10px;height:10px;border-radius:3px;background:{{ it.swatch }};border:1.5px solid {{ it.swatchBorder }}"></span>
+            <span style="flex:1;min-width:0;font:500 15px/1.25 'Antonio',sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ it.title }}</span>
+            <span style="flex:none;font:400 13.5px 'Antonio',sans-serif;color:#9999CC;white-space:nowrap">{{ it.meta }}</span>
+            <button onClick="{{ it.restore }}" title="Back to project, not done" style="flex:none;height:26px;padding:0 8px;border-radius:999px;border:1.5px solid #555577;background:transparent;cursor:pointer;font:500 13.5px 'Antonio',sans-serif;color:#FF9900" style-hover="border-color:#FF9900">Restore</button>
+            <button onClick="{{ it.remove }}" title="Delete for good" style="flex:none;width:26px;height:26px;padding:0;display:flex;align-items:center;justify-content:center;border:none;border-radius:999px;background:transparent;cursor:pointer;color:#9999CC;font:600 16px/1 'Antonio',sans-serif" style-hover="background:#222222;color:#FF3333">×</button>
+          </div>
+        </sc-for>
+      </section>
+    </sc-for>
+  </aside>
+</sc-if>

@@ -1,7 +1,7 @@
 // Template runtime: renders app/view.html against the values app/logic.js computes.
 //
 // The design was drawn in a tool whose pages are an HTML template with {{ holes }} plus a logic class. This file is
-// our own small version of that tool's runtime (design/support.js), kept behaviour-for-behaviour so the template and
+// our own small version of that tool's runtime (support.js in its export), kept behaviour-for-behaviour so the template and
 // the logic run unchanged:
 //   {{ a.b[c] }}      a path into the values; also ===, !==, ==, !=, a leading !, and literals. No calls, no maths.
 //   <sc-if value>     renders its children when the value is truthy

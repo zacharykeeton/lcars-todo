@@ -26,7 +26,7 @@ No build step and no npm dependencies (the package is ES modules, `"type": "modu
 - `app/runtime.js` renders the template with React. `app/store.js` loads and saves the shared data. `app/settings.js` holds the options the design exposed as tweaks (palette, pixels per minute, snap…).
 - `dev.mjs` is the server. `tools/todo.mjs` is the task CLI (below). `tools/headless.mjs` runs the logic class in Node without a browser, for the CLI and the tests. `tools/import-export.mjs` loads an export from the design prototype.
 - `test/` has the tests (`node --test`): the pure modules, the logic class run headlessly, and a check that every name the template reads is provided.
-- `design/` is the original design-tool export, kept for reference. The app was ported from `Timeline Focus v5 LCARS Mobile.dc.html` (the first commit shows how); `design/CLAUDE.md` is its style guide. `design_data/` is Zach's export from the prototype (real tasks) and the guide that describes the data.
+- `design/` (the original design-tool export the app was ported from) and `design_data/` (Zach's export from the prototype, real tasks, plus `IMPORT-GUIDE.md` describing the data) exist only on his machine; neither is in the repository.
 
 ## Servers
 
@@ -34,11 +34,11 @@ No build step and no npm dependencies (the package is ES modules, `"type": "modu
 | --- | --- | --- | --- |
 | Real app | 5190 | `data/state.json` | `npm run dev:lan` (phone: `http://<this PC's LAN address>:5190/`, printed at start) |
 | Demo | 5191 | `data/demo/state.json` | `npm run demo` |
-| Original design | 5192 | that page's own localStorage | `npm run design` |
+| Original design | 5192 | that page's own localStorage | `npm run design` (needs the local `design/` folder) |
 
 - **5190 is Zach's real list.** It runs in the emerald shell session `lcars-dev`. Don't start a second one, and test on demo, never on 5190.
 - Edits to `index.html`, `app/` or `vendor/` reload every open page by themselves. Restart a server only after changing `dev.mjs`.
-- `data/` and `design_data/` are never served and never committed.
+- `data/`, `design_data/` and `design/` are never served and never committed. The repository is public (github.com/zacharykeeton/lcars-todo): no real task text in code, tests, comments or commit messages.
 - Reset the demo to a copy of the export: `node tools/import-export.mjs design_data/lcars-todo-export.json --demo --replace`.
 
 ## Data and sync
@@ -86,4 +86,67 @@ When Zach says what to add, move or tick, use `tools/todo.mjs` against the real 
 
 ## Look and feel
 
-Follow `design/CLAUDE.md` (palette, type scale, one-sided rounding, spacing, mobile touch sizes). In short: black ground, Antonio only, uppercase, text on a coloured fill is always black, shapes round on one side, project colours come from `pc(id)` and never a hard-coded hex.
+Black ground, Antonio only, uppercase; text on a coloured fill is always black; shapes round on one side; project colours come from `pc(id)`, never a hard-coded hex. The full guide, from the design:
+
+Use only the values listed here; if something new is truly needed, add it here first. `app/view.html` is where they are applied.
+
+### Palette
+Ground
+- `#000000` page / panels / menus
+- `#111111` inputs, composer, task row fill
+- `#1A1A1A` muted card · `#222222` cross-project drop hover · `#333333` empty track
+- `#222233` button hover tint
+- `#16162A` highlight surface (selected day column, top-3 projects block)
+- `#33264A` drop target / highlight while dragging
+- `#15151F` + `#2E2E44` border: quieted (non-focus) timeline block
+
+Ink & accents
+- `#FF9900` primary orange: titles, active tab, focus rings, time ticks
+- `#FFCC99` peach: body text on black, stats
+- `#9999CC` lavender: labels, secondary text, inactive tabs
+- `#7777AA` / `#555577` dim lavender: minor marks, input borders, dashed placeholders
+- `#99CCFF` sky: "now" line, import/auto actions, today marker
+- `#FF9966` apricot: Due tray, Today, Kick-out, search label
+- `#CC99CC` lilac: span nav, Recurring toggle, collapse
+- `#CC6666` red: deadline, delete · `#CC4444` missed task
+- `#FFFFFF` dragged-item outline only
+- Text on any coloured fill is always `#000000`.
+
+Project colours come from `PALS` / `pc(id)` (returns `{bg, border}`). Never hard-code a project colour.
+
+### Type
+Antonio only (system-ui only for notes textarea). Uppercase LCARS feel, letter-spacing .03–.08em.
+- Hero title 52px/700 · compact title 28px/700 · panel title 22–24px
+- Project name 18px/700 · task title 17px/400 (list), 16px/700 (timeline)
+- Buttons 14–15px/600 · meta 13.5–15px/400 · labels 13px/400–500, .08em
+- Minimum 11px (tiny span marks only)
+
+### Shape — one-sided rounding
+LCARS shapes round on ONE side; avoid four-corner rounded cards.
+- Elbow buttons / menus / panels: `0 R R 0` (R = 13, 14, 16, 22 by height ≈ half-height)
+- Left caps / swatches: `R 0 0 R` (swatch 16×22, `11px 0 0 11px`)
+- Paired segmented buttons: left `13px 0 0 13px`, right `0 13px 13px 0`, middle `0`, 3px gap
+- Timeline blocks: `0 999px 999px 0`
+- Free pills/chips (toggles, Pin, Skip, time windows): `999px`
+- Inputs: 5–6px · rail elbows 44px
+- Grouped highlight blocks (top-3): square left, `14px` on right outer corners
+
+### Spacing & sizing
+- Gaps: 3 (segmented), 4–6 (tight rows), 8–10 (default), 18 (between projects), 26 (span lanes)
+- Heights: task row 30 · button 26/32 · menu item 32 · rail button 44 · chip 20–22
+- Panel padding 16–22px; side panels border 1.5–2px in accent colour
+
+### Patterns
+- Section header: left cap + uppercase label + thick 6px rule in same colour + right-aligned count
+- Menus: black, 2px orange border, `0 14px 14px 0`, stacked full-width elbow buttons in different accents
+- Toggle chip: off = transparent + `#555577` border + lavender text; on = filled accent + black text
+- Hover: `filter:brightness(1.15)` on filled buttons; `#222233` bg + orange text on ghost buttons
+- Dashed `#555577` borders = add/placeholder; dashed orange = live drop zone
+
+### Mobile (viewport < 600px)
+- No rail or elbows. Header = one 44px row (Today cap · 28px title · More cap) + 7-day strip (48px cells) + 10px rule.
+- Timeline fills the screen; bottom bar (48px, 3px gaps): Projects `24px 0 0 24px` · Due · + Task `0 24px 24px 0`.
+- Projects = bottom sheet: black, 2px lavender top edge, `0 22px 0 0`; stops below the day strip so the strip stays a drop target.
+- Touch heights: task row 44 · menu/More item 44 (`0 22px 22px 0`) · search 40 · project header 32 · colour swatch 32.
+- Touch drag: hold ~320ms to pick up; a plain swipe scrolls; a tap opens the editor. Every drag action also has a tap path (editor → Today / Tomorrow / date).
+- Project menu and task editor open as full-width sheets; use `style-active` instead of hover for press feedback.

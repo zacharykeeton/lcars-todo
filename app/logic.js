@@ -11,7 +11,7 @@
 //   panels    editor, log, "unscheduled" indicator
 //   view      renderVals(): every value view.html shows
 //
-// Ported from the design prototype (design/); per-device view preferences stay in localStorage (tf-v4-* keys).
+// Ported from a design-tool prototype; per-device view preferences stay in localStorage (tf-v4-* keys).
 import { Core } from './logic/core.js';
 import { Schedule } from './logic/schedule.js';
 import { Fx } from './logic/fx.js';

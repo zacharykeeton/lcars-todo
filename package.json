@@ -1,6 +1,7 @@
 {
   "name": "lcars-todo",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "node dev.mjs",

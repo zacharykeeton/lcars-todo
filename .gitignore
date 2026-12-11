@@ -2,10 +2,7 @@
 data/
 # The export from the design prototype (real tasks)
 design_data/
-# Design-tool leftovers that hold personal screenshots and old task lists
-design/uploads/
-design/scraps/
-design/files/
-design/.thumbnail
+# The design-tool export the app was ported from (prototypes, screenshots, the tool's own runtime): kept locally only
+design/
 *.zip
 node_modules/

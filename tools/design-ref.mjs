@@ -1,4 +1,5 @@
-// Serves the original design prototype (design/) on http://localhost:5192/ for side-by-side comparison with the app.
+// Serves the original design prototype on http://localhost:5192/ for side-by-side comparison with the app. It needs
+// the design-tool export in design/, which is kept locally and is not part of the repository.
 // It loads React from unpkg, so it needs internet, and it keeps its data in that page's own localStorage.
 // /__seed serves data/demo/state.json so the prototype can be given the demo list (see CLAUDE.md).
 import http from 'node:http';

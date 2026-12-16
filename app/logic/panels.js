@@ -1,4 +1,4 @@
-// Values for the side panels: the task editor, the log, and the "unscheduled" indicator.
+// Values for the side panels: the task editor, the list of finished tasks, and the "unscheduled" indicator.
 import * as cal from '../lib/dates.js';
 import * as dayplan from '../lib/dayplan.js';
 
@@ -9,8 +9,8 @@ export const Panels = Base => class Panels extends Base {
     const groups = [];
     arch.forEach(t => { const k = t.doneAt ?? T; let g = groups[groups.length - 1]; if (!g || g.k !== k) groups.push(g = { k, list: [] }); g.list.push(t); });
     return {
-      logLabel: `Done log · ${arch.length}`, hasLog: !!st.log, logEmpty: !arch.length,
-      openLog: () => this.setState({ log: true, edit: null, composer: null }), closeLog: () => this.setState({ log: false }),
+      logLabel: `Done · ${arch.length}`, logCount: arch.length, hasLog: !!st.doneLog, logEmpty: !arch.length,
+      openLog: () => this.setState({ doneLog: true, edit: null, composer: null }), closeLog: () => this.setState({ doneLog: false }),
       autoOpts: [0, 30, 90].map(v => ({ label: v ? `After ${v} days` : 'Never', bg: n === v ? '#FF9900' : '#111111', color: n === v ? '#000000' : '#FF9900', border: n === v ? '#FF9900' : '#555577', set: () => this.setAutoDel(v) })),
       autoHint: n ? `Tasks finished more than ${n} days ago are deleted for good, along with their blocks on past days.` : 'Nothing is deleted automatically.',
       logGroups: groups.map(g => ({

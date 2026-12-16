@@ -9,7 +9,7 @@ No build step and no npm dependencies. Needs Node 24.
 ```
 npm run dev        # http://localhost:5190/, this computer only
 npm run dev:lan    # also reachable from a phone on the same network
-npm run demo       # a second copy on port 5191 with its own data
+npm run demo       # a second copy on port 5291 with its own data
 npm run check      # parse every script and run the tests
 ```
 
@@ -25,6 +25,10 @@ node tools/todo.mjs add --project Personal "Call Sam 1h tomorrow 14:30 | bring t
 ```
 
 Run `node tools/todo.mjs` with no arguments for every command.
+
+## Captain's log
+
+It takes running notes. Open it over the projects list to write next to the timeline, or from the view tabs to write next to the projects and drag entries onto them (on a phone, tap Log in the bottom bar). Start a line with `A` for an action or `Q` for a question (`Q @Dana who owns the key?` says who to ask); `I:` is an idea, and anything else is a reference note. Actions and questions wait under "To file" until you put them in a project or tick them off, and ticking a question asks for its answer. You can add codes of your own.
 
 ## How it is put together
 

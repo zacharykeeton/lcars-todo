@@ -15,7 +15,7 @@ export const Auto = Base => class Auto extends Base {
   projWin(p) { return p.wins ?? (p.win ? [p.win] : [p.id === 'personal' ? 'eve' : 'work']); }
   toggleWin(pid, wid) { this.commit({ projects: this.state.projects.map(x => { if (x.id !== pid) return x; const cur = this.projWin(x), nx = cur.includes(wid) ? cur.filter(y => y !== wid) : [...cur, wid]; return nx.length ? { ...x, wins: nx, win: undefined } : x; }) }); }
   nowMin() { const n = this.state.now; return n.getHours() * 60 + n.getMinutes(); }
-  openAuto(scope) { this.setState({ auto: { scope }, edit: null, log: false, composer: null, menu: null }); }
+  openAuto(scope) { this.setState({ auto: { scope }, edit: null, doneLog: false, composer: null, menu: null }); }
   missedList() {
     const st = this.state, T = cal.todayIso(), nowM = this.nowMin(), tm = Object.fromEntries(st.tasks.map(t => [t.id, t])), done = new Set(st.projects.filter(p => p.done).map(p => p.id));
     const later = new Set(), out = [];

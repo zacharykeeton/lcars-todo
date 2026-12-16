@@ -8,7 +8,8 @@
 //   drag      dragging in the day view
 //   auto      the auto-scheduler and its time windows
 //   weekspan  week, work-week and span views
-//   panels    editor, log, "unscheduled" indicator
+//   panels    editor, finished tasks, "unscheduled" indicator
+//   logbook   the captain's log: writing entries, filing them as tasks or projects, answers
 //   view      renderVals(): every value view.html shows
 //
 // Ported from a design-tool prototype; per-device view preferences stay in localStorage (tf-v4-* keys).
@@ -19,6 +20,7 @@ import { Drag } from './logic/drag.js';
 import { Auto } from './logic/auto.js';
 import { WeekSpan } from './logic/weekspan.js';
 import { Panels } from './logic/panels.js';
+import { Logbook } from './logic/logbook.js';
 import { View } from './logic/view.js';
 
-export class Component extends View(Panels(WeekSpan(Auto(Drag(Fx(Schedule(Core))))))) {}
+export class Component extends View(Logbook(Panels(WeekSpan(Auto(Drag(Fx(Schedule(Core)))))))) {}

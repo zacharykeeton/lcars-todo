@@ -12,21 +12,27 @@
 //   node tools/todo.mjs done <taskId | itemId> [date]    tick it, or untick it if it is ticked
 //   node tools/todo.mjs patch <taskId> <json | @file>    change title, dur, notes, dueBy, project, prefAt or repeat
 //   node tools/todo.mjs remove <taskId>                  delete a task and every day item of it
+//   node tools/todo.mjs log [date | open]                the captain's log: a day's entries, or every one still to file
+//   node tools/todo.mjs note <file | - | text>           add log entries, one per line: "A call Sam", "Q @Dana who owns it?"
+//   node tools/todo.mjs file <entryId> --project <p> [date] [time]   make a log entry a task in a project (no date: backlog)
+//   node tools/todo.mjs answer <entryId> <text>          record a question's answer, which also ticks it
 //   node tools/todo.mjs format                           the line format `add` reads
 //
-// --demo targets the demo server (npm run demo, port 5191) instead of the real list (5190). --dry-run shows what a
+// --demo targets the demo server (npm run demo, port 5291) instead of the real list (5190). --dry-run shows what a
 // change would do without saving. <date> is today, tomorrow, a weekday, 12 Oct or 2026-10-12; <time> is 14:30 or 2pm.
-// <p> is a project id or name (any unique part of the name). A task id starts with k; a day item id with i or v-.
+// <p> is a project id or name (any unique part of the name). A task id starts with k; a day item id with i or v-; a log
+// entry id with l.
 import fs from 'node:fs';
 import { headless } from './headless.mjs';
 import * as cal from '../app/lib/dates.js';
 import * as dayplan from '../app/lib/dayplan.js';
 import * as entry from '../app/lib/entry.js';
+import * as logbook from '../app/lib/logbook.js';
 
 const argv = process.argv.slice(2), flag = n => { const i = argv.indexOf(n); if (i < 0) return false; argv.splice(i, 1); return true; };
 const opt = n => { const i = argv.indexOf(n); if (i < 0) return null; const v = argv[i + 1]; argv.splice(i, 2); return v ?? ''; };
 const DEMO = flag('--demo'), DRY = flag('--dry-run'), PROJECT = opt('--project');
-const BASE = process.env.LCARS_URL || `http://localhost:${DEMO ? 5191 : 5190}`;
+const BASE = process.env.LCARS_URL || `http://localhost:${DEMO ? 5291 : 5190}`;
 const [cmd, ...args] = argv;
 const fail = msg => { console.error(msg); process.exit(1); };
 
@@ -48,7 +54,7 @@ async function change(op) {
     const r = await fetch(BASE + '/api/state', { method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-Client': 'todo-cli' }, body: JSON.stringify({ rev: s.rev, ...saved }) });
     if (r.status === 409) continue;
     if (!r.ok) fail(`Save failed: HTTP ${r.status} ${await r.text()}`);
-    console.log(`Saved to the ${DEMO ? 'demo' : 'real'} list (rev ${(await r.json()).rev}).`);
+    console.log(`Saved to the ${s.store} list (rev ${(await r.json()).rev}).`);
     return out;
   }
   fail('The list kept changing under this command; nothing was saved. Try again.');
@@ -84,6 +90,12 @@ function where(logic, id, idx = logic.schedIndex()) {
   return ahead.length ? ahead.map(show).join(', ') : all.length ? `last on ${show(all[all.length - 1])}` : 'not scheduled';
 }
 const taskLine = (logic, t, idx) => `  ${pad(t.id, 9)} ${pad(cal.dur(t.dur), 7)} ${t.done ? '[x]' : '[ ]'} ${pad(t.title, 50)} ${t.repeat ? cal.repLabel(t.repeat) + ' · ' : ''}${t.dueBy ? 'due ' + cal.short(t.dueBy) + ' · ' : ''}${where(logic, t.id, idx)}`;
+function logLine(logic, e, idx = logic.schedIndex()) {
+  const s = logic.logStanding(e), p = logic.state.projects.find(x => x.id === e.project);
+  return `  ${pad(e.id, 9)} ${cal.fmt(e.min)} ${pad(e.code || '-', 2)}${s === 'note' ? '   ' : s === 'done' ? '[x]' : '[ ]'} ${e.who ? `(ask ${e.who}) ` : ''}${e.text}${p ? `  -> ${p.name}${e.asProj ? ' (the project itself)' : ''}${e.task ? `, task ${e.task}, ${where(logic, e.task, idx)}` : ''}` : s === 'open' ? '  -> not filed' : ''}${e.answer ? `\n${' '.repeat(22)}answer: ${e.answer.replace(/\n/g, ' / ')}` : ''}`;
+}
+const textArg = () => { const src = need(args[0], 'a file, "-" for stdin, or the text'); return src === '-' ? fs.readFileSync(0, 'utf8') : args.length === 1 && fs.existsSync(src) ? fs.readFileSync(src, 'utf8') : args.join(' '); };
+const theEntry = (logic, id) => logic.state.log.find(e => e.id === need(id, 'a log entry id')) ?? fail(`No log entry ${id}. See \`todo.mjs log\` or \`todo.mjs log open\`.`);
 const need = (v, what) => v ?? fail(`Missing ${what}. Run \`node tools/todo.mjs\` for usage.`);
 
 const commands = {
@@ -123,6 +135,36 @@ const commands = {
     const made = logic.importTasks(lines, p.id), idx = logic.schedIndex();
     console.log(`Added ${made.length} task${made.length === 1 ? '' : 's'} to ${p.name}:`);
     for (const t of made) console.log(taskLine(logic, t, idx) + (t.notes ? `  (notes: ${t.notes.split('\n')[0].slice(0, 40)}${t.notes.length > 40 ? '…' : ''})` : ''));
+  }),
+
+  log: () => view(logic => {
+    const open = args[0] === 'open', D = open ? null : toDate(args[0]), idx = logic.schedIndex();
+    const list = logbook.inOrder(logic.state.log).filter(e => (open ? logic.logStanding(e) === 'open' : e.day === D));
+    console.log(open ? `${list.length} to file` : `${longDate(D)}: ${list.length} log entr${list.length === 1 ? 'y' : 'ies'}`);
+    let day = null;
+    for (const e of list) { if (open && e.day !== day) console.log(cal.short(day = e.day)); console.log(logLine(logic, e, idx)); }
+  }),
+
+  note: () => change(logic => {
+    const made = logic.addLog(textArg());
+    if (!made.length) fail('Nothing to log.');
+    console.log(`Logged ${made.length} entr${made.length === 1 ? 'y' : 'ies'}:`);
+    for (const e of made) console.log(logLine(logic, e));
+  }),
+
+  file: () => change(logic => {
+    const e = theEntry(logic, args[0]), p = project(logic, PROJECT), d = logic.fileDraft(e);
+    if (e.task || e.asProj) fail('That entry is already filed.');
+    if (args[1]) { d.date = toDate(args[1]); d.time = toTime(args[2]) ?? d.time; }
+    logic.fileLog(e.id, { ...d, project: p.id });
+    console.log(logLine(logic, logic.state.log.find(x => x.id === e.id)));
+  }),
+
+  answer: () => change(logic => {
+    const e = theEntry(logic, args.shift());
+    if (e.code !== 'Q') fail('Only a question takes an answer.');
+    logic.setAnswer(e.id, textArg());
+    console.log(logLine(logic, logic.state.log.find(x => x.id === e.id)));
   }),
 
   schedule: () => change(logic => {
@@ -168,7 +210,7 @@ const commands = {
 };
 
 if (!cmd || !commands[cmd]) {
-  console.log(fs.readFileSync(new URL(import.meta.url), 'utf8').split('\n').slice(0, 20).map(l => l.replace(/^\/\/ ?/, '')).join('\n'));
+  console.log(fs.readFileSync(new URL(import.meta.url), 'utf8').split('\n').slice(0, 25).map(l => l.replace(/^\/\/ ?/, '')).join('\n'));
   process.exit(cmd ? 64 : 0);
 }
 await commands[cmd]();

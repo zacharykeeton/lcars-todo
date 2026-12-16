@@ -18,10 +18,11 @@ test('every name the template reads is provided by renderVals', async () => {
       if (!['true', 'false', 'null', 'undefined'].includes(name) && !loopVars.has(name)) asked.add(name);
 
   const provided = new Set(Object.keys(settings));
-  const panels = [{}, { auto: { scope: 'all' } }, { log: true }];
-  for (const view of ['day', 'week', 'wweek', 'span']) for (const width of [390, 700, 1440]) for (const panel of panels) {
+  const panels = [{}, { mini: true }, { auto: { scope: 'all' } }, { doneLog: true },
+    { logFile: { id: 'l1', title: 'x', dur: 30, date: null, time: null, q: '', name: null } }, { answer: { id: 'l2', text: '' } }, { logCodesOn: true }];
+  for (const view of ['day', 'week', 'wweek', 'span', 'log']) for (const width of [390, 700, 1440]) for (const panel of panels) {
     const { logic } = await headless();
-    logic.state = { ...logic.state, ...panel, view, wide: width >= 760 || width < 600, phone: width < 600 };
+    logic.state = { ...logic.state, ...panel, view, panel: view === 'log' ? 'log' : 'projects', wide: width >= 760 || width < 600, phone: width < 600 };
     for (const k of Object.keys(logic.renderVals())) provided.add(k);
   }
   assert.deepEqual([...asked].filter(n => !provided.has(n)), []);

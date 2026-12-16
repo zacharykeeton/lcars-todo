@@ -6,6 +6,8 @@
 //   {{ a.b[c] }}      a path into the values; also ===, !==, ==, !=, a leading !, and literals. No calls, no maths.
 //   <sc-if value>     renders its children when the value is truthy
 //   <sc-for list as>  repeats its children; the item is under the `as` name, its position under $index
+//   <sc-def name>     markup kept aside under a name (ours, not the design tool's); put it above its first use
+//   <sc-use name>     renders that markup here, with the values of this spot
 //   style="..."       a CSS string, holes allowed; style-hover / style-active / style-focus become real CSS rules
 //   onClick etc.      a hole that resolves to a function
 // The logic class is not a React component: its setState changes this.state at once (code may read it on the next
@@ -147,6 +149,7 @@ export function compileTemplate(html) {
   const builders = walkChildren(tpl.content);
   return vals => builders.map((b, i) => b(vals || {}, i));
 }
+const defs = new Map();
 const walkChildren = node => [...node.childNodes].map(walk).filter(b => b != null);
 function walk(node) {
   if (node.nodeType === Node.TEXT_NODE) return walkText(node);
@@ -154,6 +157,8 @@ function walk(node) {
   const tag = node.tagName.toLowerCase();
   if (tag === 'sc-for') return walkFor(node);
   if (tag === 'sc-if') return walkIf(node);
+  if (tag === 'sc-def') { defs.set(node.getAttribute('name'), walkChildren(node)); return null; }
+  if (tag === 'sc-use') { const kids = defs.get(node.getAttribute('name')); return (vals, key) => h(React.Fragment, { key }, kids.map((b, j) => b(vals, j))); }
   if (tag === 'helmet') return null; // head content lives in index.html here
   return walkElement(node);
 }

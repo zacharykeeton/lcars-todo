@@ -6,7 +6,7 @@ import * as entry from '../lib/entry.js';
 export const View = Base => class View extends Base {
   renderVals() {
     const st = this.state, { drag: d, now, projects, wide, day: D, hideDone } = st, tasks = st.tasks.filter(t => !t.block), ppm = this.ppm, lo = this.LO, T = cal.todayIso();
-    const pName = Object.fromEntries(projects.map(p => [p.id, p.name]));
+    const pName = Object.fromEntries(projects.map(p => [p.id, p.name])), marks = this.logMarks();
     const fid = st.focus && projects.some(p => p.id === st.focus) ? st.focus : null;
     const orig = d ? d.orig : this.dayList(D);
     let items = orig, dragTop = null, extra = null;
@@ -34,7 +34,7 @@ export const View = Base => class View extends Base {
       const hov = !d && this.state.hov === it.id, h = Math.max(24, Y(s + it.dur) - Y(s) - 3), delta = isD && timing ? d.delta || 0 : 0, c = this.pc(it.project);
       const badge = d?.mode === 'resize' ? `${cal.dur(it.dur)}${followers ? ` · ${followers} follow` : ''}` : `${delta > 0 ? '+' : delta < 0 ? '−' : '±'}${cal.dur(Math.abs(delta))}${followers ? ` · ${followers} follow` : ''}`;
       return {
-        id: it.id, title: it.title, _s: s, _e: s + it.dur, _d: isD, left: '0', width: '100%', top, h, z: isD ? 20 : follow ? 10 : 1, ...sizing(h),
+        id: it.id, title: it.title, hasMark: !!marks[it.task], mark: marks[it.task]?.code ?? '', markTip: marks[it.task]?.name ?? '', _s: s, _e: s + it.dur, _d: isD, left: '0', width: '100%', top, h, z: isD ? 20 : follow ? 10 : 1, ...sizing(h),
         opacity: extra && isD ? .55 : ap?.rmIds.has(it.id) ? .35 : 1,
         trans: isD || timing ? 'none' : 'top 180ms cubic-bezier(.2,.7,.3,1)',
         bg: c.bg,
@@ -116,7 +116,7 @@ export const View = Base => class View extends Base {
       };
       return { ...o, lc: base.lc, pl: base.pl };
     };
-    const card1 = (t, meta, draggable) => { const r = card2(t, meta, draggable), c = this.pc(t.project); return { ...r, lw: t.repeat ? '16px' : '6px', pl: t.repeat ? '8px' : '10px', lc: draggable ? c.border : '#444444' }; };
+    const card1 = (t, meta, draggable) => { const r = card2(t, meta, draggable), c = this.pc(t.project), mk = marks[t.id]; return { ...r, hasMark: !!mk, mark: mk?.code ?? '', markTip: mk?.name ?? '', markBg: mk?.color ?? '#9999CC', lw: t.repeat ? '16px' : '6px', pl: t.repeat ? '8px' : '10px', lc: draggable ? c.border : '#444444' }; };
     const card2 = (t, meta, draggable) => {
       const h = 34, src = adding && d.id === t.id, c = this.pc(t.project);
       if (!draggable) return { title: t.title, meta, h, ...sizing(h), bg: 'transparent', border: '#333333', borderStyle: 'solid', opacity: 1, titleColor: '#9999CC', deco: t.done ? 'none' : 'none', cursor: 'pointer', onDrag: e => this.startDrag(e, t.id, 'add', true) };
@@ -211,22 +211,23 @@ export const View = Base => class View extends Base {
       ...this.spanVals(), ...this.wkVals(), blocks, ticks, week, tlHeight: Y(hi), projects: st.phone ? projList.map(p => ({ ...p, tasks: (p.tasks || []).map(t => ({ ...t, h: 44 })) })) : projList, tlRef: this.tlRef, projRef: this.projRef, stripRef: this.stripRef, compRef: this.compRef,
       projOptions: projects.map(p => ({ id: p.id, name: p.name })),
       miniRef: this.miniRef, miniStripRef: this.miniStripRef, tlScrollRef: this.tlScrollRef, showMini: wide && !!st.mini, headDisplay: wide && st.mini ? 'none' : 'flex', expandHead: () => this.setMini(false), collapseHead: () => this.setMini(true), rowWrap: wide ? 'nowrap' : 'wrap', tlFlex: wide ? '1 1 0' : '2 1 380px', rootH: wide ? '100vh' : 'auto', rootPad: wide ? '20px' : '20px 20px 120px', rootOverflow: wide ? 'hidden' : 'visible', rowAlign: wide ? 'stretch' : 'flex-start', tlOverflow: wide ? 'auto' : 'visible',
-      projPos: 'static', projMaxH: 'none', projMaxW: wide ? '70vw' : 'none', projW: wide ? `min(${st.projW}px, calc(100% - 420px))` : '100%', projFlex: wide ? 'none' : '1 1 100%', rowGap: wide ? '0' : '28px', wide,
-      ...(() => { const ph = !!st.phone, sh = ph && !!st.sheet, sat = 'max(8px, env(safe-area-inset-top))';
-        const base = { phone: ph, railDisplay: ph ? 'none' : 'flex', elbowDisplay: ph ? 'none' : 'block', bodyPad: ph ? '0' : '26px 0 0 34px', showHandle: wide && !ph, ta: ph ? 'pan-y' : 'none', rowH: ph ? 44 : 30, addLh: ph ? 38 : 24, searchH: ph ? 40 : 34, projHeadH: ph ? 32 : 26, projTop: '16px', projBottom: 'auto', projZ: 'auto', projDisplay: 'flex', projPadIn: '6px', projRad: '8px', projShadow: 'none', phStripRef: this.phStripRef, moreOn: false, menuBtnH: ph ? 44 : 32, menuBtnR: ph ? 22 : 16, swS: ph ? 32 : 20, swGap: ph ? 8 : 4 };
+      projPos: 'static', projMaxH: 'none', projMaxW: 'none', projW: '100%', projFlex: wide ? '1 1 0' : 'none',
+      panelDisplay: 'flex', panelMaxW: wide ? '70vw' : 'none', panelW: wide ? `min(${st.projW}px, calc(100% - 420px))` : '100%', panelFlex: wide ? 'none' : '1 1 100%', logFlex: wide ? '1 1 0' : 'none', logH: wide ? 'auto' : '70vh', rowGap: wide ? '0' : '28px', wide,
+      ...(() => { const ph = !!st.phone, slim = !ph && wide && !!st.mini, lg = !ph && this.logSide === 'left', sh = ph && !!st.sheet, sat = 'max(8px, env(safe-area-inset-top))';
+        const base = { phone: ph, railDisplay: ph ? 'none' : 'flex', railFull: !slim, railSlim: slim, railW: slim ? '72px' : '170px', unfoldPad: slim ? '0 8px 5px' : '0 12px 5px', unfoldDir: slim ? 'column' : 'row', unfoldGap: slim ? '0' : '8px', unfoldFont: slim ? '600 14px/1.2' : '600 16px/1.2', railTopH: slim ? '44px' : '64px', elbowDisplay: ph ? 'none' : 'block', bodyPad: ph ? '0' : slim ? '26px 0 0 28px' : '26px 0 0 34px', showHandle: wide && !ph && !this.panelFolded, headWrap: ph ? 'normal' : 'nowrap', logLeftRad: wide ? '0' : '0 13px 13px 0', ...(this.panelFolded ? { panelDisplay: 'none' } : {}), ta: ph ? 'pan-y' : 'none', rowH: ph ? 44 : 30, addLh: ph ? 38 : 24, searchH: ph ? 40 : 34, projHeadH: ph ? 32 : 26, projTop: '16px', projBottom: 'auto', projZ: 'auto', projDisplay: lg ? 'none' : 'flex', ...(lg && wide ? { panelW: `max(300px, min(${st.projW}px, calc(100% - 420px)))` } : {}), projPadIn: '6px', projRad: '8px', projShadow: 'none', phStripRef: this.phStripRef, moreOn: false, menuBtnH: ph ? 44 : 32, menuBtnR: ph ? 22 : 16, swS: ph ? 32 : 20, swGap: ph ? 8 : 4 };
         if (!ph) return base;
         const shut = fn => () => { this.setState({ more: false }); fn(); };
         const scrollSheet = due => setTimeout(() => { const el = this.projRef.current, s = el?.querySelector('[data-ph-search]'); if (el) el.scrollTop = due || !s ? 0 : Math.max(0, s.offsetTop - 14); }, 0);
-        return { ...base, showMini: false, headDisplay: 'none', rootH: '100dvh', rootPad: sat + ' 10px 0', projPos: 'fixed', projTop: 'calc(' + sat + ' + 106px)', projBottom: 'calc(54px + max(10px, env(safe-area-inset-bottom)))', projZ: 60, projDisplay: sh ? 'flex' : 'none', projW: '100%', projMaxW: 'none', projFlex: 'none', projPadIn: '14px 12px 24px', projRad: '0 22px 0 0', projShadow: '0 -2px 0 #9999CC',
+        return { ...base, panelDisplay: 'contents', showMini: false, headDisplay: 'none', rootH: '100dvh', rootPad: sat + ' 10px 0', projPos: 'fixed', projTop: 'calc(' + sat + ' + 106px)', projBottom: 'calc(54px + max(10px, env(safe-area-inset-bottom)))', projZ: 60, projDisplay: sh ? 'flex' : 'none', projW: '100%', projMaxW: 'none', projFlex: 'none', projPadIn: '14px 12px 24px', projRad: '0 22px 0 0', projShadow: '0 -2px 0 #9999CC',
           phTitle: cal.parse(D).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }),
           moreOn: !!st.more, toggleMore: () => this.setState({ more: !this.state.more }),
           toggleSheet: () => { const o = !this.state.sheet; this.setState({ sheet: o, composer: null }); if (o) scrollSheet(false); },
-          sheetBtnLabel: sh ? 'Close' : 'Projects', sheetBtnBg: sh ? '#FFCC99' : '#9999CC', phUnsched: unsched + ' unsched', dueLabel: 'Due ' + tray.length,
+          sheetBtnLabel: sh ? 'Close' : 'Projects', sheetBtnBg: sh ? '#FFCC99' : '#9999CC', phUnsched: String(unsched), dueLabel: 'Due ' + tray.length,
           openDue: () => { this.setState({ sheet: true, composer: null }); scrollSheet(true); },
           addTask: () => { const L = this.dayList(D), ls = dayplan.layout(L), nowR = Math.ceil((now.getHours() * 60 + now.getMinutes()) / 15) * 15; let S = D === T ? Math.max(lo, nowR) : (L.length ? dayplan.endOf(L) : 540);
             L.forEach((x, i) => { if (ls[i] <= S && ls[i] + x.dur > S) S = ls[i] + x.dur; }); let ns = Infinity; L.forEach((x, i) => { if (ls[i] >= S) ns = Math.min(ns, ls[i]); });
             this.setView?.('day'); this.setState({ sheet: false, more: false, composer: { S, room: ns - S, project: this.state.composer?.project ?? projects[0]?.id } }, () => { const sc = this.tlScrollRef.current; if (sc && this._map?.y) sc.scrollTop = Math.max(0, this._map.y(S) - 60); }); },
-          phPrev: shut(() => this.setState({ day: cal.shift(D, -7), edit: null })), phNext: shut(() => this.setState({ day: cal.shift(D, 7), edit: null })), phAuto: shut(() => this.openAuto('all')), phLog: shut(() => this.setState({ log: true, edit: null, composer: null })), phHide: shut(() => this.commit({ hideDone: !hideDone })) }; })(),
+          phPrev: shut(() => this.setState({ day: cal.shift(D, -7), edit: null })), phNext: shut(() => this.setState({ day: cal.shift(D, 7), edit: null })), phAuto: shut(() => this.openAuto('all')), phLog: shut(() => this.setState({ doneLog: true, edit: null, composer: null })), phHide: shut(() => this.commit({ hideDone: !hideDone })) }; })(),
       handleBg: st.resizing ? '#FF9900' : '#333333',
       resetResize: () => { this.setState({ projW: 320 }); try { localStorage.setItem('tf-v2-projw', '320'); } catch (e) {} },
       startResize: e => {
@@ -237,7 +238,7 @@ export const View = Base => class View extends Base {
         window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
       },
       projBorder: dropBack ? '#FF9900' : d?.moved && d.mode === 'reorder' ? '#555577' : 'transparent', projBg: dropBack ? '#1A1A1A' : st.phone ? '#000000' : 'transparent',
-      ...(() => { const nm = new Set(this.missedList().map(m => m.task)).size, k = unsched + nm; return { backlogLabel: `${unsched} unscheduled${nm ? ` · ${nm} missed` : ''}`, hasAutoLink: k > 0, autoRailLabel: k ? `Auto-sched · ${k}` : 'Auto-sched' }; })(),
+      ...(() => { const nm = new Set(this.missedList().map(m => m.task)).size, k = unsched + nm; return { backlogLabel: `${unsched} unscheduled${nm ? ` · ${nm} missed` : ''}`, hasAutoLink: k > 0, autoCount: k, autoRailLabel: k ? `Auto-sched · ${k}` : 'Auto-sched' }; })(),
       openAuto: () => this.openAuto('all'),
       ghosts: gList.map(x => { const c = this.pc(x.project).bg; return { top: Y(x.start) + 1, h: Math.max(24, Y(x.start + x.dur) - Y(x.start) - 3), c, bg: c + '26', title: x.title, meta: `${cal.fmt(x.start)}–${cal.fmt(x.start + x.dur)} · ${cal.dur(x.dur)}${x.reflow ? ' · reflow' : ''}` }; }),
       ...this.autoVals(),
@@ -250,7 +251,7 @@ export const View = Base => class View extends Base {
       ghostW: gOn ? d.w : 0, ghostH: gh, ghostAlign: gh < 40 ? 'center' : 'flex-start', ghostPad: gh < 40 ? '0 8px' : '7px 8px',
       ghostBg: gOn ? this.pc(xp ? xp.xproj : d.task.project).bg : '#111111', ghostTitle: gOn ? d.task.title : '', ghostLw: gOn && d.task.repeat ? '6px' : '1.5px', ghostPl: gOn && d.task.repeat ? '8px' : '12.5px', ghostDur: gOn ? (xp ? `→ ${pName[xp.xproj] ?? ''}` : cal.dur(d.task.dur)) : '',
       stardate: (() => { const x = cal.parse(D); return x.getFullYear() + '.' + String(Math.round((x - new Date(x.getFullYear(), 0, 0)) / 864e5)).padStart(3, '0'); })(), dayTitle: cal.parse(D).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' }),
-      ...(() => { const ks = st.view === 'span' ? [] : this.kickList(D), names = [...new Set(ks.map(x => x.w.name))]; return { kickOn: ks.length > 0, kickLabel: `Kick ${ks.length} out → ${names.length === 1 && names[0] !== 'usual time' ? names[0] : 'usual times'}`, kickTip: `Move ${ks.length} routine${ks.length === 1 ? '' : 's'} that drifted into another window back to their usual time: ${ks.map(x => x.it.title).join(', ')}`, kickOut: () => this.kickOut(D) }; })(),
+      ...(() => { const ks = st.view === 'span' || st.view === 'log' ? [] : this.kickList(D), names = [...new Set(ks.map(x => x.w.name))]; return { kickOn: ks.length > 0, kickLabel: `Kick ${ks.length} out → ${names.length === 1 && names[0] !== 'usual time' ? names[0] : 'usual times'}`, kickTip: `Move ${ks.length} routine${ks.length === 1 ? '' : 's'} that drifted into another window back to their usual time: ${ks.map(x => x.it.title).join(', ')}`, kickOut: () => this.kickOut(D) }; })(),
       ...(() => { const dl = this.dayList(D), r = dl.reduce((a, i) => a + (i.repeat ? i.dur : 0), 0), tot = dl.reduce((a, i) => a + i.dur, 0), pc = tot ? Math.round(r * 100 / tot) : 0; return { routineLabel: cal.dur(r) + ' · ' + pc + '%', progressLabel: cal.dur(tot - r), routinePct: pc }; })(),
       ...(() => { const m = st.menu, mp = m && projects.find(x => x.id === m.id); const close = () => this.setState({ menu: null }); const upd = fn => { this.commit({ menu: null, projects: this.state.projects.map(x => x.id === m.id ? fn(x) : x) }); };
         return { hasMenu: !!mp, ...(st.phone ? { menuL: '0', menuT: 'auto', menuR: '0', menuB: '0', menuW: 'auto', menuScrim: 'rgba(0,0,0,.6)' } : { menuL: (m?.x ?? 0) + 'px', menuT: (m?.y ?? 0) + 'px', menuR: 'auto', menuB: 'auto', menuW: '200px', menuScrim: 'transparent' }), menuName: mp?.name ?? '', menuDeadline: mp?.deadline ?? '', menuWins: mp ? this.acfg.wins.map(w => { const on = this.projWin(mp).includes(w.id); return { name: w.name, tip: `${[1, 2, 3, 4, 5, 6, 0].filter(k => w.days.includes(k)).map(k => this.WD[k]).join(' ')} · ${cal.fmt(w.s)}–${cal.fmt(w.e)}`, bg: on ? '#99CCFF' : '#111111', color: on ? '#000000' : '#99CCFF', border: on ? '#99CCFF' : '#555577', pick: () => this.toggleWin(m.id, w.id) }; }) : [], menuSetDeadline: e => { const v = e.target.value || null; this.commit({ projects: this.state.projects.map(x => x.id === m.id ? { ...x, deadline: v } : x) }); }, closeMenu: e => { e?.preventDefault?.(); close(); },
@@ -278,7 +279,7 @@ export const View = Base => class View extends Base {
       spanLabel: starts.length ? `${cal.fmt(starts[0])}–${cal.fmt(end)}` : 'empty',
       hideLabel: hideDone ? 'Done hidden' : 'Hide done', hideBg: hideDone ? '#FFCC99' : '#CC6666', hideColor: '#000000',
       toggleHide: () => this.commit({ hideDone: !hideDone }),
-      hasDoneProj: nDoneProj > 0, doneProjLabel: st.showDoneProj ? 'Hide completed' : `Show completed (${nDoneProj})`,
+      hasDoneProj: nDoneProj > 0, doneProjVerb: st.showDoneProj ? 'Hide' : 'Show', doneProjCount: `${nDoneProj} done`, doneProjTip: `${st.showDoneProj ? 'Hide' : 'Show'} ${nDoneProj} completed project${nDoneProj === 1 ? '' : 's'}`, doneProjLabel: st.showDoneProj ? 'Hide completed' : `Show completed (${nDoneProj})`,
       toggleDoneProj: () => this.commit({ showDoneProj: !st.showDoneProj }),
       prevWeek: () => this.setState({ day: cal.shift(D, -7), edit: null }), nextWeek: () => this.setState({ day: cal.shift(D, 7), edit: null }),
       goToday: () => this.setState({ day: T, edit: null }),
@@ -312,7 +313,7 @@ export const View = Base => class View extends Base {
         this.commit({ tasks: [...this.state.tasks, t], days: { ...this.state.days, [D]: dayplan.strip(list) }, composer: null });
       },
       hasEdit: !!ed, ed: ed ?? {}, edW: wide && !st.phone ? '380px' : '100%',
-      ...this.logVals(pName),
+      ...this.logVals(pName), ...this.logbookVals(sched, pName),
       closeEdit: () => this.setState({ edit: null }),
     };
   }

@@ -18,10 +18,11 @@ No build step and no npm dependencies (the package is ES modules, `"type": "modu
     | `drag.js` | dragging in the day view |
     | `auto.js` | the auto-scheduler and its time windows |
     | `weekspan.js` | week, work-week and span views |
-    | `panels.js` | editor, log, the "unscheduled" indicator |
+    | `panels.js` | editor, finished tasks ("Done"), the "unscheduled" indicator |
+    | `logbook.js` | the captain's log: writing entries, filing them, answers, own codes |
     | `view.js` | `renderVals()`: every value the template shows |
 
-- `app/lib/` holds pure functions with no `this`: `dates.js` (imported as `cal`: dates, recurrence, formatting), `dayplan.js` (a day's list arithmetic), `entry.js` (parsing typed task lines), `palette.js`.
+- `app/lib/` holds pure functions with no `this`: `dates.js` (imported as `cal`: dates, recurrence, formatting), `dayplan.js` (a day's list arithmetic), `entry.js` (parsing typed task lines), `logbook.js` (log codes, where an entry stands, combining two devices' entries), `palette.js`.
 - The template has no logic of its own: to change what is shown, change `renderVals()`; to change how it looks, change `view.html`.
 - `app/runtime.js` renders the template with React. `app/store.js` loads and saves the shared data. `app/settings.js` holds the options the design exposed as tweaks (palette, pixels per minute, snap…).
 - `dev.mjs` is the server. `tools/todo.mjs` is the task CLI (below). `tools/headless.mjs` runs the logic class in Node without a browser, for the CLI and the tests. `tools/import-export.mjs` loads an export from the design prototype.
@@ -33,7 +34,7 @@ No build step and no npm dependencies (the package is ES modules, `"type": "modu
 | | Port | Data | Start |
 | --- | --- | --- | --- |
 | Real app | 5190 | `data/state.json` | `npm run dev:lan` (phone: `http://<this PC's LAN address>:5190/`, printed at start) |
-| Demo | 5191 | `data/demo/state.json` | `npm run demo` |
+| Demo | 5291 | `data/demo/state.json` | `npm run demo` |
 | Original design | 5192 | that page's own localStorage | `npm run design` (needs the local `design/` folder) |
 
 - **5190 is Zach's real list.** It runs in the emerald shell session `lcars-dev`. Don't start a second one, and test on demo, never on 5190.
@@ -43,18 +44,32 @@ No build step and no npm dependencies (the package is ES modules, `"type": "modu
 
 ## Data and sync
 
-- `state.json` is `{ rev, savedAt, data, autoCfg, ui }`. `data` is `{ projects, tasks, days, skips, hideDone, showDoneProj, autoDel }` in the prototype's own shape; `design_data/IMPORT-GUIDE.md` documents every field. Times are minutes since local midnight; a day's items are sequential, each placed by `gap` after the one before, or at `at` when `pin` is set (`layout()` in `logic.js`).
+- `state.json` is `{ rev, savedAt, data, autoCfg, ui }`. `data` is `{ projects, tasks, days, skips, hideDone, showDoneProj, autoDel }` in the prototype's own shape, plus `log` and `logCodes` for the captain's log (next section); `design_data/IMPORT-GUIDE.md` documents every field. Times are minutes since local midnight; a day's items are sequential, each placed by `gap` after the one before, or at `at` when `pin` is set (`layout()` in `logic.js`).
 - Nothing derived is stored. Recurring tasks appear on a day through `dayList()` unless that day has a stored item or a skip.
-- Every save sends the `rev` it was based on. A stale one gets HTTP 409 and the page takes the server's copy, dropping its own last change. The server announces each save on `/__events`, so the other device follows without a reload. A `state.json` written on disk is announced too.
+- Every save sends the `rev` it was based on. A stale one gets HTTP 409 and the page takes the server's copy, dropping its own last change. Log entries are the exception: the page's own are added to the server's copy and sent again, and until the server has them they are also in `localStorage` (`tf-v4-log-unsent`). The server announces each save on `/__events`, so the other device follows without a reload. A `state.json` written on disk is announced too.
+- A new top-level field of `data` must be added to `persist()` in `core.js`, or the next save drops it; add it to `UNDO` there too if undo should restore it.
 - Undo and redo (Ctrl+Z / Ctrl+Y) are per page and are cleared when another device's change arrives.
 - View preferences (view, focused project, panel width…) are per device, in `localStorage` under `tf-v4-*`. `ui` in `state.json` only gives a new device its first values.
 - The first save of each day copies the previous file to `data/backups/state-YYYY-MM-DD.json`.
 - Never write `data/state.json` by hand while pages are open unless you raise `rev`; go through `PUT /api/state` or the import tool.
 
+## Captain's log
+
+Running notes through the day. On desktop it opens on either side, never both: the Log button over the projects list puts it there, next to the timeline (`state.panel`, per device); the one in the view tabs puts it in the timeline's place, next to the projects (`state.view === 'log'`, which is also how a phone shows it). The left panel also folds away (`panelShut`, per device; `panelFolded` says whether it applies); the rail's empty stretch then holds the buttons that open it. Ask `logSide` ('left', 'right' or null), not `view` or `panel`. The markup exists once, as `<sc-def name="log">` at the top of `view.html`. A code at the front says what a line is: `A` action, `Q` question, `I` idea; no code is a plain reference note.
+
+- An entry is `{ id, day, min, code, text, pre?, who?, answer?, done?, doneAt?, task?, project?, asProj? }`, described at the top of `app/lib/logbook.js`. Filing one makes an ordinary task and stores its id in `task`, or makes the entry a project itself (`asProj`).
+- Whether a filed entry is done is read from its task (`standing()`), never copied. `commit()` calls `relink()`, so deleting an unfinished task puts its entry back under "To file".
+- Codes of Zach's own are data (`logCodes`), never code: some are people's names, and this repository is public.
+- `I` needs punctuation ("I: …") or the word "Idea", because "I think" starts ordinary notes. A bare `A` counts, so "A good meeting" is misread; `pre` keeps the cut-off "A " so that changing the entry to a note restores it.
+- Next to the timeline the log follows it to past days only (`logDay()`), and logging a note does not move the timeline off a coming day.
+- An entry is dragged as the task it would become (`startLogDrag()`, `drag.entry`), through `drag.js`. Dropped on a project it is filed at that place; dropped on a day or time it opens the file sheet with that filled in (`dropEntry()`).
+- A question without an answer asks for one when ticked, from wherever it is ticked (`askAnswer()`).
+
 ## Template dialect (`app/view.html`)
 
 - `{{ a.b }}` reads a value from `renderVals()`. Only paths, `===`/`!==`, a leading `!` and literals: no calls, no arithmetic. Compute anything else in `renderVals()`.
 - `<sc-if value="{{ x }}">` shows its children when truthy. `<sc-for list="{{ xs }}" as="x">` repeats them; `$index` is the position.
+- `<sc-def name="x">` at the top of the file holds markup used in more than one place; `<sc-use name="x"></sc-use>` renders it there.
 - `style="…"` is a CSS string and may contain holes. `style-hover`, `style-active` and `style-focus` are CSS for those states.
 - Events are React's names with a hole that resolves to a function: `onClick="{{ p.open }}"`.
 - `hint-*` attributes are leftovers from the design tool and are ignored.
@@ -64,7 +79,7 @@ No build step and no npm dependencies (the package is ES modules, `"type": "modu
 
 - `npm run check` parses every script and runs the tests. Run it after any change to `app/` or `tools/`.
 - When you change a rule in `app/lib/` or a state-level method (ticking, moving, importing, auto-scheduling), add or update a test in `test/`. `test/logic.test.mjs` shows the pattern: build a small list, call the method, look at what would be saved.
-- Drive the demo in an emerald browser pane: `emmer browser open localhost:5191 --profile lcars-demo`, then `emmer browser viewport 390x844` for the phone layout (under 600 px wide) and `1440x900` for desktop. Several panes may be open on the tab, so pass `--pane <id>`. Close the pane and stop the demo server when done.
+- Drive the demo in an emerald browser pane: `emmer browser open localhost:5291 --profile lcars-demo`, then `emmer browser viewport 390x844` for the phone layout (under 600 px wide) and `1440x900` for desktop. Several panes may be open on the tab, so pass `--pane <id>`. Close the pane and stop the demo server when done.
 - `emmer browser events` shows console errors. `emmer browser screenshot` has timed out on this machine; when it does, measure through the DOM with `eval` instead of retrying. `eval` takes at most 64 KB in or out.
 - The app calls `window.confirm`/`prompt` for a few destructive actions (deleting a project, for one). A dialog blocks the pane, so don't click those from automation.
 - Check phone and desktop widths both: they are different layouts from the same template (`phone` and `wide` in `renderVals()`).
@@ -77,12 +92,13 @@ When Zach says what to add, move or tick, use `tools/todo.mjs` against the real 
 1. Look first: `day [date]` shows a day with item and task ids; `find <text>` finds a task; `projects` lists project ids; `backlog [project]` lists open tasks not yet on a day.
 2. Add with `add --project <id or name> <file | - | one line>`, one task per line in the app's import format (`format` prints it): `Call Sam 1h tomorrow 14:30 | notes`. No date and no time means backlog; a date alone goes after that day's last item; a time alone means today. Write several lines to a scratchpad file rather than fight shell quoting. Add `--dry-run` first when unsure.
 3. `schedule <taskId> <date> [time]`, `unschedule <itemId> [date]`, `done <taskId | itemId> [date]`, `patch <taskId> <json | @file>` and `remove <taskId>` change existing tasks.
-4. Tell him what went in and where it landed (the command prints it).
+4. For the captain's log: `note <text | file | ->` adds entries, `log [date]` lists a day's, `log open` lists those still to file, `file <entryId> --project <p> [date] [time]` files one, `answer <entryId> <text>` answers a question. When he asks to have his log filed, propose a project for each entry and file after he agrees.
+5. Tell him what went in and where it landed (the command prints it).
 
 - A word at the end of a title that reads as a date, time or duration is taken as one: "Plan today" becomes "Plan", dated today. Reword the title or check the printed result.
 - Reuse the project he names; if a name matches several, the command lists them. Don't create projects from the CLI (it cannot); ask him to add one in the app.
 - Never edit `data/state.json` by hand for this.
-- `--demo` targets the demo list instead, for trying things out.
+- `--demo` targets the demo list instead, for trying things out. Both the demo server and the CLI default to port 5291 (5191 belongs to another of his projects). For another port, start the demo with `PORT` set and point the CLI at it with `LCARS_URL=http://localhost:<port>`.
 
 ## Look and feel
 
@@ -133,6 +149,7 @@ LCARS shapes round on ONE side; avoid four-corner rounded cards.
 
 ### Spacing & sizing
 - Gaps: 3 (segmented), 4–6 (tight rows), 8–10 (default), 18 (between projects), 26 (span lanes)
+- Left rail: 170px; 72px when the header is compact (`railSlim`: label over count, 48px buttons)
 - Heights: task row 30 · button 26/32 · menu item 32 · rail button 44 · chip 20–22
 - Panel padding 16–22px; side panels border 1.5–2px in accent colour
 

@@ -136,9 +136,9 @@ export const WeekSpan = Base => class WeekSpan extends Base {
   setFocus(id) { this.setState({ focus: id, peek: null, menu: null }); try { id ? localStorage.setItem('tf-v4-focus', id) : localStorage.removeItem('tf-v4-focus'); } catch (e) {} }
   spanVals() {
     const st = this.state, on = st.view === 'span', T = cal.todayIso(), D = st.day, wk = st.view === 'wweek' || st.view === 'week', tb = v => (st.view ?? 'day') === v ? '#FF9900' : '#9999CC';
-    const tabs = { spanOn: on, dayDisplay: on || wk ? 'none' : 'block', dayTabBg: tb('day'), wwTabBg: tb('wweek'), wkTabBg: tb('week'), spanTabBg: tb('span'), viewDay: () => this.setView('day'), viewWW: () => this.setView('wweek'), viewWK: () => this.setView('week'), viewSpan: () => this.setView('span'), spanRef: this.spanRef };
+    const tabs = { spanOn: on, dayDisplay: on || wk || st.view === 'log' ? 'none' : 'block', dayTabBg: tb('day'), wwTabBg: tb('wweek'), wkTabBg: tb('week'), spanTabBg: tb('span'), viewDay: () => this.setView('day'), viewWW: () => this.setView('wweek'), viewWK: () => this.setView('week'), viewSpan: () => this.setView('span'), spanRef: this.spanRef };
     const colTitle = cal.rel(D) ?? cal.parse(D).toLocaleDateString('en-GB', { weekday: 'long' });
-    if (!on) return { ...tabs, colHead: wk ? (() => { const w = cal.weekOf(D), e = w[st.view === 'week' ? 6 : 4], f = x => cal.parse(x).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); return (st.view === 'week' ? 'Week' : 'Work week') + ' · ' + f(w[0]) + ' – ' + f(e); })() : `Temporal schedule · ${colTitle}`, lanes: [], noLanes: false, spanRangeLabel: '' };
+    if (!on) return { ...tabs, colHead: st.view === 'log' ? `Captain's log · ${colTitle}` : wk ? (() => { const w = cal.weekOf(D), e = w[st.view === 'week' ? 6 : 4], f = x => cal.parse(x).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); return (st.view === 'week' ? 'Week' : 'Work week') + ' · ' + f(w[0]) + ' – ' + f(e); })() : `Temporal schedule · ${colTitle}`, lanes: [], noLanes: false, spanRangeLabel: '' };
     const zoom = st.spanZoom ?? 'month', A = st.spanAnchor ?? D, ad0 = cal.parse(A);
     let start, end;
     if (zoom === 'week') { start = cal.weekOf(A)[0]; end = cal.shift(start, 6); }

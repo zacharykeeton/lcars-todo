@@ -11,13 +11,13 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
-// --demo (npm run demo) is a second instance on port 5191 over data/demo, for trying changes without touching the
+// --demo (npm run demo) is a second instance on port 5291 over data/demo, for trying changes without touching the
 // real list. LCARS_DATA points an instance at any other folder.
 const DEMO = process.argv.includes('--demo');
 const DATA = process.env.LCARS_DATA ? path.resolve(process.env.LCARS_DATA) : path.join(ROOT, 'data', DEMO ? 'demo' : '');
 const STATE = path.join(DATA, 'state.json');
 const BACKUPS = path.join(DATA, 'backups');
-const PORT = Number(process.env.PORT) || (DEMO ? 5191 : 5190);
+const PORT = Number(process.env.PORT) || (DEMO ? 5291 : 5190);
 const HOST = process.argv.includes('--lan') ? '0.0.0.0' : '127.0.0.1';
 const MAX_BODY = 16 * 1024 * 1024;
 

@@ -46,7 +46,8 @@ const state = {
   rev: (prev?.rev ?? 0) + 1, // moves on from whatever open pages hold, so they refetch instead of saving over this
   savedAt: new Date().toISOString(),
   importedFrom: { file: path.basename(file), exportedAt: x.exportedAt ?? null },
-  data: { ...d, tasks, days, skips: d.skips ?? {} },
+  // The design prototype has no captain's log, so one already here is kept.
+  data: { ...d, tasks, days, skips: d.skips ?? {}, log: d.log ?? prev?.data?.log ?? [], logCodes: d.logCodes ?? prev?.data?.logCodes ?? [] },
   autoCfg: x.autoCfg ?? {},
   ui: Object.fromEntries(Object.entries(x.ui ?? {}).filter(([, v]) => v != null)), // first-visit view preferences for each device
 };

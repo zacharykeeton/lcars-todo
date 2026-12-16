@@ -5,7 +5,12 @@
 // Every save carries the revision it was based on. If another device saved in between, the server refuses (409) and
 // this page takes the server's copy instead, dropping its own last change: one person uses this, so two devices
 // changing things in the same second is a fluke, and merging lists whose order matters is not worth getting wrong.
+// The captain's log is the exception, because a typed note is not a tick you can redo: its entries are independent of
+// each other, so this page's are put onto the server's copy and sent again (lib/logbook.js). Until the server has
+// them they are also kept in localStorage, so a closed tab or a reload loses none.
 // The server also announces each save, so an open page on the other device follows along without a reload.
+import { logDiff, applyDiff } from './lib/logbook.js';
+
 const CLIENT = Math.random().toString(36).slice(2, 10); // lets a page ignore the announcement of its own save
 // Per-device view preferences logic.js keeps in localStorage. The server can hold first-visit defaults for them
 // (the "ui" block written by tools/import-export.mjs).
@@ -13,6 +18,13 @@ const UI_KEYS = { focus: 'tf-v4-focus', view: 'tf-v4-view', mini: 'tf-v4-mini', 
 
 let doc = { data: null, autoCfg: {} }, rev = 0, logic = null;
 let inflight = false, dirty = false, retryT = null, pulling = false;
+let agreed = {}; // the data as the server last had it: what this page has changed since is measured against it
+let resend = false;
+const UNSENT = 'tf-v4-log-unsent';
+function keepUnsent() {
+  const d = logDiff(agreed.log, doc.data?.log);
+  try { d ? localStorage.setItem(UNSENT, JSON.stringify(d)) : localStorage.removeItem(UNSENT); } catch (e) {}
+}
 
 // A small pill at the top of the screen, only while something needs saying.
 let badgeEl = null, badgeT = null;
@@ -36,6 +48,7 @@ async function getState() {
 
 async function flush() {
   inflight = true; dirty = false; clearTimeout(retryT);
+  const sent = doc.data;
   let r;
   try {
     r = await fetch('/api/state', { method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-Client': CLIENT }, body: JSON.stringify({ rev, data: doc.data, autoCfg: doc.autoCfg }) });
@@ -43,9 +56,13 @@ async function flush() {
     inflight = false; dirty = true; badge('Offline · changes not saved yet', true); retryT = setTimeout(flush, 3000); return;
   }
   inflight = false;
-  if (r.status === 409) { dirty = false; return pull('Changed on another device · your last change was dropped'); }
+  if (r.status === 409) {
+    dirty = false;
+    const more = ['projects', 'tasks', 'days', 'skips'].some(k => doc.data[k] !== agreed[k]); // something besides log entries
+    return pull(more ? 'Changed on another device · your last change was dropped' : null);
+  }
   if (!r.ok) { dirty = true; badge('Save failed (HTTP ' + r.status + ') · retrying', true); retryT = setTimeout(flush, 5000); return; }
-  rev = (await r.json()).rev; badge(null);
+  rev = (await r.json()).rev; agreed = sent; keepUnsent(); badge(null);
   if (dirty) flush();
 }
 
@@ -58,25 +75,35 @@ async function pull(note) {
     const s = await getState();
     if (s.rev !== rev && !inflight && !dirty) {
       for (let i = 0; i < 60 && logic.busy(); i++) await new Promise(ok => setTimeout(ok, 500)); // let a drag finish first
-      doc = { data: s.data, autoCfg: s.autoCfg || {} }; rev = s.rev;
+      const mine = s.data && logDiff(agreed.log, doc.data?.log); // entries the server does not have yet
+      doc = { data: mine ? { ...s.data, log: applyDiff(s.data.log, mine) } : s.data, autoCfg: s.autoCfg || {} }; rev = s.rev;
       logic.adoptRemote();
+      agreed = { ...s.data, ...pick(logic.state) };
+      if (mine) logic.persist();
       if (note) badge(note, true, 6000);
     }
   } catch (e) { /* offline: the next save or reconnect will sort it out */ }
   pulling = false;
 }
 
+// The parts of the state whose identity shows whether this page has changed them.
+const pick = st => ({ projects: st.projects, tasks: st.tasks, days: st.days, skips: st.skips });
+
 export const store = {
   // Called once before the app mounts. Throws when the server cannot be reached, so the app never starts on sample
   // data and then saves that over the real list.
   async init() {
     const s = await getState();
-    doc = { data: s.data, autoCfg: s.autoCfg || {} }; rev = s.rev;
+    let unsent = null; try { unsent = s.data && JSON.parse(localStorage.getItem(UNSENT)); } catch (e) {}
+    agreed = s.data ?? {}; resend = !!unsent;
+    doc = { data: unsent ? { ...s.data, log: applyDiff(s.data.log, unsent) } : s.data, autoCfg: s.autoCfg || {} }; rev = s.rev;
     if (s.store === 'demo') document.title += ' (demo)';
     try { for (const [k, key] of Object.entries(UI_KEYS)) if (s.ui?.[k] != null && localStorage.getItem(key) == null) localStorage.setItem(key, String(s.ui[k])); } catch (e) {}
   },
   attach(l) {
     logic = l;
+    if (!inflight && !dirty) agreed = { ...agreed, ...pick(l.state) };
+    if (resend) l.persist();
     let opened = false;
     const es = new EventSource('/__events');
     es.addEventListener('reload', () => location.reload()); // a source file changed (dev server)
@@ -88,6 +115,6 @@ export const store = {
   use(d) { doc = { data: d?.data ?? null, autoCfg: d?.autoCfg || {} }; rev = d?.rev ?? 0; },
   data: () => doc.data,
   autoCfg: () => doc.autoCfg || {},
-  save(data) { doc = { ...doc, data }; inflight ? (dirty = true) : flush(); },
+  save(data) { doc = { ...doc, data }; keepUnsent(); inflight ? (dirty = true) : flush(); },
   saveAuto(autoCfg) { doc = { ...doc, autoCfg }; inflight ? (dirty = true) : flush(); },
 };

@@ -1,3 +1,71 @@
+<sc-def name="log">
+      <div style="flex:{{ logFlex }};height:{{ logH }};width:100%;max-width:960px;min-height:0;min-width:0;display:flex;flex-direction:column;gap:8px">
+        <div style="flex:none;display:flex;flex-wrap:{{ logChipWrap }};gap:5px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain">
+          <sc-for list="{{ logChips }}" as="c" hint-placeholder-count="6"><button onClick="{{ c.go }}" style="flex:none;height:{{ logChipH }}px;padding:0 12px 1px;border-radius:999px;border:1.5px solid {{ c.border }};background:{{ c.bg }};color:{{ c.color }};cursor:pointer;font:600 14px 'Antonio',sans-serif;letter-spacing:.04em;white-space:nowrap" style-hover="filter:brightness(1.15)">{{ c.label }}</button></sc-for>
+        </div>
+        <sc-if value="{{ logFindOn }}" hint-placeholder-val="{{ false }}">
+          <input value="{{ logQ }}" onChange="{{ setLogQ }}" autoFocus="{{ true }}" autoComplete="off" placeholder="Find in every day's log" style="flex:none;width:100%;height:{{ searchH }}px;padding:0 12px;box-sizing:border-box;border-radius:6px;border:1.5px solid #555577;background:#111111;outline:none;border-color:#CC99CC;font:400 16px 'Antonio',sans-serif;letter-spacing:.04em">
+        </sc-if>
+        <sc-if value="{{ hasWhoChips }}" hint-placeholder-val="{{ false }}">
+          <div style="flex:none;display:flex;gap:5px;overflow-x:auto;scrollbar-width:none">
+            <sc-for list="{{ whoChips }}" as="c" hint-placeholder-count="2"><button onClick="{{ c.go }}" style="flex:none;height:{{ logChipH }}px;padding:0 12px 1px;border-radius:999px;border:1.5px solid {{ c.border }};background:{{ c.bg }};color:{{ c.color }};cursor:pointer;font:600 14px 'Antonio',sans-serif;letter-spacing:.04em;white-space:nowrap" style-hover="filter:brightness(1.15)">{{ c.label }}</button></sc-for>
+          </div>
+        </sc-if>
+        <div ref="{{ logListRef }}" data-log-list="1" style="flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;display:flex;flex-direction:column;gap:14px">
+          <sc-if value="{{ logEmpty }}" hint-placeholder-val="{{ false }}"><div style="max-width:520px;padding:8px 2px;font:400 16px/1.5 'Antonio',sans-serif;letter-spacing:.03em;color:#9999CC">{{ logEmptyText }}</div></sc-if>
+          <sc-for list="{{ logDays }}" as="g" hint-placeholder-count="1">
+            <section style="display:flex;flex-direction:column;gap:4px">
+              <sc-if value="{{ g.head }}" hint-placeholder-val="{{ false }}">
+                <button onClick="{{ g.go }}" title="Open this day's log" style="display:flex;align-items:center;gap:6px;height:26px;padding:0;border:none;background:transparent;cursor:pointer;color:#FF9900;font:700 16px/1.2 'Antonio',sans-serif;letter-spacing:.06em;text-align:left" style-hover="filter:brightness(1.15)"><span style="flex:none;width:12px;height:18px;border-radius:9px 0 0 9px;background:#FF9900"></span><span style="flex:none">{{ g.label }}</span><span style="flex:1;height:6px;background:#FF9900"></span></button>
+              </sc-if>
+              <sc-for list="{{ g.rows }}" as="r" hint-placeholder-count="4">
+                <div data-log-id="{{ r.id }}" style="display:flex;flex-direction:column;border-radius:0 14px 14px 0;background:{{ r.bg }}">
+                  <div onPointerDown="{{ r.onDrag }}" title="{{ r.dragTip }}" style="display:flex;align-items:flex-start;gap:8px;min-height:{{ logRowMin }}px;padding:3px 6px 3px 0;box-sizing:border-box;border-radius:0 14px 14px 0;cursor:{{ r.dragCursor }};touch-action:{{ logTouch }};user-select:{{ logSelect }};-webkit-user-select:{{ logSelect }}">
+                    <span style="flex:none;width:40px;padding-top:5px;font:600 15px/1.3 'Antonio',sans-serif;color:#FF9900;font-variant-numeric:tabular-nums">{{ r.time }}</span>
+                    <button onClick="{{ r.open }}" title="{{ r.codeTip }} · tap to change" style="flex:none;width:26px;height:24px;margin-top:3px;padding:0 0 1px 3px;border:none;border-radius:12px 0 0 12px;background:{{ r.codeBg }};color:#000000;cursor:pointer;font:700 15px/1 'Antonio',sans-serif">{{ r.code }}</button>
+                    <div style="flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:flex-start;gap:2px 10px">
+                      <div onClick="{{ r.open }}" style="flex:1 1 150px;min-width:0;padding:4px 0 3px;cursor:pointer">
+                        <div style="font:400 17px/1.35 'Antonio',sans-serif;letter-spacing:.03em;text-transform:none;color:{{ r.textColor }};overflow-wrap:anywhere;text-wrap:pretty">{{ r.text }}</div>
+                        <sc-if value="{{ r.hasWho }}" hint-placeholder-val="{{ false }}"><div style="font:600 14px/1.4 'Antonio',sans-serif;letter-spacing:.04em;color:#99CCFF">{{ r.who }}</div></sc-if>
+                        <sc-if value="{{ r.hasAnswer }}" hint-placeholder-val="{{ false }}"><div style="margin:3px 0 2px;padding-left:10px;border-left:3px solid #99CCFF;font:400 16px/1.4 'Antonio',sans-serif;letter-spacing:.03em;text-transform:none;color:#FFCC99;white-space:pre-wrap;overflow-wrap:anywhere">{{ r.answer }}</div></sc-if>
+                      </div>
+                      <sc-if value="{{ r.hasProj }}" hint-placeholder-val="{{ false }}"><button onClick="{{ r.openTask }}" title="{{ r.projTip }}" style="flex:0 1 auto;min-width:0;max-width:100%;height:{{ logBtnH }}px;margin-top:2px;padding:0 12px 1px 9px;border:none;border-radius:0 13px 13px 0;background:{{ r.projBg }};color:#000000;cursor:pointer;font:600 14px 'Antonio',sans-serif;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" style-hover="filter:brightness(1.15)">{{ r.projLabel }}</button></sc-if>
+                      <sc-if value="{{ r.canFile }}" hint-placeholder-val="{{ false }}"><button onClick="{{ r.file }}" title="Put it in a project" style="flex:none;height:{{ logBtnH }}px;margin-top:2px;padding:0 14px 1px 10px;border:1.5px solid #555577;border-radius:0 17px 17px 0;background:transparent;color:#FF9900;cursor:pointer;font:600 14px 'Antonio',sans-serif;letter-spacing:.04em" style-hover="background:#222233;border-color:#FF9900" style-active="background:#222233">File</button></sc-if>
+                    </div>
+                    <sc-if value="{{ r.hasTick }}" hint-placeholder-val="{{ false }}"><button onClick="{{ r.tick }}" title="{{ r.tickTip }}" data-log-tick="1" style="flex:none;width:34px;height:30px;padding:0;display:flex;align-items:center;justify-content:center;border:none;background:transparent;cursor:pointer" style-hover="opacity:.8"><span style="width:14px;height:14px;box-sizing:content-box;border-radius:7px;border:2px solid {{ r.tickC }};background:{{ r.tickBg }}"></span></button></sc-if>
+                  </div>
+                  <sc-if value="{{ r.sel }}" hint-placeholder-val="{{ false }}">
+                    <div style="display:flex;flex-direction:column;gap:8px;padding:4px 10px 12px 48px">
+                      <textarea value="{{ r.edText }}" onChange="{{ r.onText }}" onKeyDown="{{ r.keys }}" rows="2" aria-label="Entry" style="width:100%;resize:vertical;padding:8px 10px;box-sizing:border-box;border-radius:6px;border:1.5px solid #555577;background:#111111;outline:none;color:#FFFFFF;font:400 17px/1.4 'Antonio',sans-serif;letter-spacing:.03em;field-sizing:content;min-height:44px;max-height:240px" style-focus="border-color:#FF9900"></textarea>
+                      <div style="display:flex;flex-wrap:wrap;gap:5px"><sc-for list="{{ r.codes }}" as="c" hint-placeholder-count="4"><button onClick="{{ c.go }}" style="flex:none;height:{{ logChipH }}px;padding:0 12px 1px;border-radius:999px;border:1.5px solid {{ c.border }};background:{{ c.bg }};color:{{ c.color }};cursor:pointer;font:600 14px 'Antonio',sans-serif;letter-spacing:.04em;white-space:nowrap" style-hover="filter:brightness(1.15)">{{ c.label }}</button></sc-for></div>
+                      <sc-if value="{{ r.isQ }}" hint-placeholder-val="{{ false }}">
+                        <input value="{{ r.edWho }}" onChange="{{ r.onWho }}" onKeyDown="{{ r.keys }}" autoComplete="off" placeholder="Who to ask · optional" style="height:{{ searchH }}px;padding:0 10px;box-sizing:border-box;border-radius:6px;border:1.5px solid #555577;background:#111111;outline:none;font:400 16px 'Antonio',sans-serif;letter-spacing:.03em" style-focus="border-color:#99CCFF">
+                        <textarea value="{{ r.edAnswer }}" onChange="{{ r.onAnswer }}" onKeyDown="{{ r.keys }}" rows="1" placeholder="Answer" style="resize:vertical;padding:8px 10px;box-sizing:border-box;border-radius:6px;border:1.5px solid #555577;background:#111111;outline:none;color:#FFCC99;font:400 16px/1.4 'Antonio',sans-serif;letter-spacing:.03em;field-sizing:content;min-height:40px;max-height:240px" style-focus="border-color:#99CCFF"></textarea>
+                      </sc-if>
+                      <div style="display:flex;gap:5px">
+                        <button onClick="{{ r.close }}" style="height:{{ logBtnH }}px;padding:0 14px 1px;border:none;border-radius:0 13px 13px 0;background:#FF9900;color:#000000;cursor:pointer;font:600 14px 'Antonio',sans-serif;letter-spacing:.04em" style-hover="filter:brightness(1.15)">Save</button>
+                        <sc-if value="{{ r.canFileIn }}" hint-placeholder-val="{{ false }}"><button onClick="{{ r.file }}" style="height:{{ logBtnH }}px;padding:0 14px 1px;border:none;border-radius:0 13px 13px 0;background:#99CCFF;color:#000000;cursor:pointer;font:600 14px 'Antonio',sans-serif;letter-spacing:.04em" style-hover="filter:brightness(1.15)">File</button></sc-if>
+                        <span style="flex:1"></span>
+                        <button onClick="{{ r.del }}" style="height:{{ logBtnH }}px;padding:0 14px 1px;border:none;border-radius:0 13px 13px 0;background:#CC6666;color:#000000;cursor:pointer;font:600 14px 'Antonio',sans-serif;letter-spacing:.04em;white-space:nowrap" style-hover="filter:brightness(1.15)">{{ r.delLabel }}</button>
+                      </div>
+                    </div>
+                  </sc-if>
+                </div>
+              </sc-for>
+            </section>
+          </sc-for>
+          <sc-if value="{{ hasLogDone }}" hint-placeholder-val="{{ false }}"><button onClick="{{ toggleLogDone }}" style="align-self:flex-start;padding:4px 0;border:none;background:transparent;cursor:pointer;font:500 14px 'Antonio',sans-serif;color:#9999CC;text-decoration:underline;text-underline-offset:2px" style-hover="color:#FF9900">{{ logDoneLabel }}</button></sc-if>
+        </div>
+        <sc-if value="{{ logPickOn }}" hint-placeholder-val="{{ false }}">
+          <div style="flex:none;display:flex;flex-wrap:wrap;gap:5px"><sc-for list="{{ logPicks }}" as="c" hint-placeholder-count="4"><button onClick="{{ c.go }}" style="flex:none;height:{{ logChipH }}px;padding:0 12px 1px;border-radius:999px;border:1.5px solid {{ c.border }};background:{{ c.bg }};color:{{ c.color }};cursor:pointer;font:600 14px 'Antonio',sans-serif;letter-spacing:.04em;white-space:nowrap" style-hover="filter:brightness(1.15)">{{ c.label }}</button></sc-for></div>
+        </sc-if>
+        <div style="flex:none;display:flex;align-items:stretch;gap:3px;padding-bottom:6px">
+          <button onClick="{{ toggleLogPick }}" title="What this will be logged as · tap to change" data-log-cap="1" style="flex:none;width:80px;box-sizing:border-box;padding:0 8px 6px 12px;display:flex;align-items:flex-end;justify-content:flex-end;border:none;border-radius:22px 0 0 22px;background:{{ logCapBg }};color:#000000;cursor:pointer;font:600 15px 'Antonio',sans-serif;letter-spacing:.04em;white-space:nowrap;overflow:hidden" style-hover="filter:brightness(1.15)">{{ logCapLabel }}</button>
+          <textarea ref="{{ logInputRef }}" value="{{ logDraft }}" onChange="{{ setLogDraft }}" onKeyDown="{{ logKey }}" rows="1" enterKeyHint="send" data-log-input="1" aria-label="New log entry" placeholder="{{ logPlaceholder }}" style="flex:1;min-width:0;height:44px;min-height:44px;resize:none;box-sizing:border-box;padding:9px 10px;border:2px solid {{ logCapBg }};border-radius:0;background:#111111;color:#FFFFFF;font:400 17px/1.35 'Antonio',sans-serif;letter-spacing:.03em;outline:none;scrollbar-width:none"></textarea>
+          <button onClick="{{ sendLog }}" style="flex:none;width:60px;box-sizing:border-box;padding:0 0 6px 12px;display:flex;align-items:flex-end;border:none;border-radius:0 22px 22px 0;background:#FF9900;color:#000000;cursor:pointer;opacity:{{ logSendOp }};font:600 15px 'Antonio',sans-serif;letter-spacing:.04em" style-hover="filter:brightness(1.15)" style-active="filter:brightness(1.15)">Log</button>
+        </div>
+      </div>
+</sc-def>
 <div style="padding:{{ rootPad }};display:flex;flex-direction:column;gap:6px;height:{{ rootH }};box-sizing:border-box;overflow:{{ rootOverflow }}">
   <sc-if value="{{ phone }}" hint-placeholder-val="{{ false }}">
   <div style="flex:none;display:flex;align-items:stretch;gap:5px;height:44px">
@@ -17,10 +85,10 @@
   </sc-if>
   <sc-if value="{{ showMini }}" hint-placeholder-val="{{ false }}">
   <div ref="{{ miniRef }}" style="flex:none;height:44px;display:flex;align-items:stretch;gap:5px">
-    <div style="flex:none;width:170px;display:flex;gap:5px">
-      <button onClick="{{ prevWeek }}" title="Previous week" style="flex:1;min-width:0;padding:0 8px 4px;display:flex;align-items:flex-end;justify-content:flex-end;border:none;border-radius:22px 0 0 22px;background:#CC99CC;color:#000000;cursor:pointer;font:600 15px 'Antonio',sans-serif;letter-spacing:.04em" style-hover="filter:brightness(1.15)">Prev</button>
-      <button onClick="{{ goToday }}" style="flex:1;min-width:0;padding:0 8px 4px;display:flex;align-items:flex-end;justify-content:flex-end;border:none;background:#FF9966;color:#000000;cursor:pointer;font:600 15px 'Antonio',sans-serif;letter-spacing:.04em" style-hover="filter:brightness(1.15)">Today</button>
-      <button onClick="{{ nextWeek }}" title="Next week" style="flex:1;min-width:0;padding:0 8px 4px;display:flex;align-items:flex-end;justify-content:flex-end;border:none;background:#9999CC;color:#000000;cursor:pointer;font:600 15px 'Antonio',sans-serif;letter-spacing:.04em" style-hover="filter:brightness(1.15)">Next</button>
+    <div style="flex:none;display:flex;gap:5px">
+      <button onClick="{{ prevWeek }}" title="Previous week" style="flex:none;width:34px;padding:0;border:none;border-radius:22px 0 0 22px;background:#CC99CC;color:#000000;cursor:pointer;font:700 20px/1 'Antonio',sans-serif" style-hover="filter:brightness(1.15)">‹</button>
+      <button onClick="{{ nextWeek }}" title="Next week" style="flex:none;width:33px;padding:0;border:none;border-radius:0;background:#9999CC;color:#000000;cursor:pointer;font:700 20px/1 'Antonio',sans-serif" style-hover="filter:brightness(1.15)">›</button>
+      <button onClick="{{ goToday }}" style="flex:none;padding:0 10px 4px;display:flex;align-items:flex-end;border:none;background:#FF9966;color:#000000;cursor:pointer;font:600 15px 'Antonio',sans-serif;letter-spacing:.04em" style-hover="filter:brightness(1.15)">Today</button>
     </div>
     <div ref="{{ miniStripRef }}" style="flex:1;min-width:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px">
       <sc-for list="{{ week }}" as="c" hint-placeholder-count="7">
@@ -84,26 +152,57 @@
     </div>
   </header>
   <div style="flex:1;min-height:0;display:flex;align-items:stretch">
-    <div style="flex:none;width:170px;display:{{ railDisplay }};flex-direction:column;gap:5px;overflow-y:auto;scrollbar-width:none">
-      <div style="height:64px;background:#9999CC;border-radius:44px 0 0 0"></div>
+    <div data-rail="1" style="flex:none;width:{{ railW }};display:{{ railDisplay }};flex-direction:column;gap:5px;overflow-y:auto;scrollbar-width:none">
+      <div style="flex:none;height:{{ railTopH }};background:#9999CC;border-radius:44px 0 0 0"></div>
+      <sc-if value="{{ railFull }}" hint-placeholder-val="{{ true }}">
       <button onClick="{{ openLog }}" title="Finished tasks, by day" style="height:44px;box-sizing:border-box;padding:0 12px 5px;display:flex;align-items:flex-end;justify-content:flex-end;border:none;border-radius:0;color:#000000;font:600 16px 'Antonio',sans-serif;letter-spacing:.04em;cursor:pointer;text-align:right;background:#CC6666" style-hover="filter:brightness(1.15)">{{ logLabel }}</button>
       <button onClick="{{ openAuto }}" title="Place unscheduled tasks into your time windows" style="height:44px;box-sizing:border-box;padding:0 12px 5px;display:flex;align-items:flex-end;justify-content:flex-end;border:none;border-radius:0;color:#000000;font:600 16px 'Antonio',sans-serif;letter-spacing:.04em;cursor:pointer;text-align:right;background:#99CCFF" style-hover="filter:brightness(1.15)">{{ autoRailLabel }}</button>
       <sc-if value="{{ hasDoneProj }}" hint-placeholder-val="{{ false }}">
         <button onClick="{{ toggleDoneProj }}" style="height:44px;box-sizing:border-box;padding:0 12px 5px;display:flex;align-items:flex-end;justify-content:flex-end;border:none;border-radius:0;color:#000000;font:600 16px 'Antonio',sans-serif;letter-spacing:.04em;cursor:pointer;text-align:right;height:64px;background:#CC99CC" style-hover="filter:brightness(1.15)">{{ doneProjLabel }}</button>
       </sc-if>
-      <div style="flex:1;min-height:40px;background:#9999CC"></div>
+      </sc-if>
+      <sc-if value="{{ railSlim }}" hint-placeholder-val="{{ false }}">
+      <button onClick="{{ openLog }}" title="Finished tasks, by day" style="flex:none;height:48px;box-sizing:border-box;padding:0 8px 5px;display:flex;flex-direction:column;align-items:flex-end;justify-content:flex-end;border:none;border-radius:0;background:#CC6666;color:#000000;cursor:pointer;font:600 14px/1.2 'Antonio',sans-serif;letter-spacing:.04em;white-space:nowrap" style-hover="filter:brightness(1.15)"><span>Done</span><span style="font-size:17px;font-variant-numeric:tabular-nums">{{ logCount }}</span></button>
+      <button onClick="{{ openAuto }}" title="Place unscheduled tasks into your time windows" style="flex:none;height:48px;box-sizing:border-box;padding:0 8px 5px;display:flex;flex-direction:column;align-items:flex-end;justify-content:flex-end;border:none;border-radius:0;background:#99CCFF;color:#000000;cursor:pointer;font:600 14px/1.2 'Antonio',sans-serif;letter-spacing:.04em;white-space:nowrap" style-hover="filter:brightness(1.15)"><span>Auto</span><span style="font-size:17px;font-variant-numeric:tabular-nums">{{ autoCount }}</span></button>
+      <sc-if value="{{ hasDoneProj }}" hint-placeholder-val="{{ false }}">
+      <button onClick="{{ toggleDoneProj }}" title="{{ doneProjTip }}" style="flex:none;height:48px;box-sizing:border-box;padding:0 8px 5px;display:flex;flex-direction:column;align-items:flex-end;justify-content:flex-end;border:none;border-radius:0;background:#CC99CC;color:#000000;cursor:pointer;font:600 14px/1.2 'Antonio',sans-serif;letter-spacing:.04em;white-space:nowrap" style-hover="filter:brightness(1.15)"><span>{{ doneProjVerb }}</span><span style="font-size:17px;font-variant-numeric:tabular-nums">{{ doneProjCount }}</span></button>
+      </sc-if>
+      </sc-if>
+      <sc-if value="{{ panelShown }}" hint-placeholder-val="{{ true }}"><div style="flex:1;min-height:40px;background:#9999CC"></div></sc-if>
+      <sc-if value="{{ panelFolded }}" hint-placeholder-val="{{ false }}">
+      <button onClick="{{ viewProj }}" title="Show the projects list" data-unfold="1" style="flex:1 0 48px;box-sizing:border-box;padding:{{ unfoldPad }};display:flex;flex-direction:{{ unfoldDir }};align-items:flex-end;justify-content:flex-end;gap:{{ unfoldGap }};border:none;border-radius:0;background:#9999CC;color:#000000;cursor:pointer;font:{{ unfoldFont }} 'Antonio',sans-serif;letter-spacing:.04em;white-space:nowrap" style-hover="filter:brightness(1.15)"><span>Projects</span><span style="font-weight:700">›</span></button>
+      <button onClick="{{ logToLeft }}" title="Show the captain's log on this side" data-unfold="1" style="flex:1 0 48px;box-sizing:border-box;padding:{{ unfoldPad }};display:flex;flex-direction:{{ unfoldDir }};align-items:flex-end;justify-content:flex-end;gap:{{ unfoldGap }};border:none;border-radius:0;background:#9999CC;color:#000000;cursor:pointer;font:{{ unfoldFont }} 'Antonio',sans-serif;letter-spacing:.04em;white-space:nowrap" style-hover="filter:brightness(1.15)"><span>{{ logTabLabel }}</span><span style="font-weight:700">›</span></button>
+      </sc-if>
+      <sc-if value="{{ railFull }}" hint-placeholder-val="{{ true }}">
       <sc-for list="{{ readouts }}" as="r" hint-placeholder-count="3">
         <div title="{{ r.tip }}" style="flex:none;height:44px;display:flex;align-items:stretch;gap:5px">
           <div style="flex:1;min-width:0;box-sizing:border-box;padding:0 10px 5px;display:flex;align-items:flex-end;justify-content:flex-end;background:{{ r.bg }};color:#000000;font:600 15px 'Antonio',sans-serif;letter-spacing:.04em;white-space:nowrap">{{ r.label }}</div>
           <div style="flex:none;width:66px;display:flex;align-items:center;justify-content:flex-end;color:#FFFFFF;font:700 44px/1 'Antonio',sans-serif;letter-spacing:-.01em;font-variant-numeric:tabular-nums">{{ r.num }}</div>
         </div>
       </sc-for>
-      <div style="height:44px;background:#FFCC99"></div>
+      </sc-if>
+      <sc-if value="{{ railSlim }}" hint-placeholder-val="{{ false }}">
+      <sc-for list="{{ readouts }}" as="r" hint-placeholder-count="3">
+        <div title="{{ r.tip }}" style="flex:none;display:flex;flex-direction:column;gap:2px">
+          <div style="height:20px;box-sizing:border-box;padding:0 8px 2px;display:flex;align-items:flex-end;justify-content:flex-end;background:{{ r.bg }};color:#000000;font:600 13px/1.2 'Antonio',sans-serif;letter-spacing:.04em;white-space:nowrap">{{ r.label }}</div>
+          <div style="height:32px;display:flex;align-items:center;justify-content:flex-end;color:#FFFFFF;font:700 32px/1 'Antonio',sans-serif;letter-spacing:-.01em;font-variant-numeric:tabular-nums">{{ r.num }}</div>
+        </div>
+      </sc-for>
+      </sc-if>
+      <div style="flex:none;height:44px;background:#FFCC99"></div>
     </div>
     <div style="flex:1;min-width:0;min-height:0;position:relative;display:flex;flex-direction:column">
       <div style="flex:none;height:18px;display:{{ railDisplay }};gap:5px"><div style="flex:1;background:#9999CC"></div><div style="width:60px;background:#FF9966"></div><div style="width:18%;background:#CC99CC"></div></div>
       <div style="display:{{ elbowDisplay }};position:absolute;left:0;top:18px;width:28px;height:28px;background:radial-gradient(circle at 100% 100%,#000 28px,#9999CC 28.5px)"></div>
       <div style="flex:1;min-height:0;padding:{{ bodyPad }};display:flex;flex-wrap:{{ rowWrap }};gap:{{ rowGap }};align-items:{{ rowAlign }}">
+    <div style="display:{{ panelDisplay }};flex:{{ panelFlex }};width:{{ panelW }};max-width:{{ panelMaxW }};min-width:0;min-height:0;flex-direction:column;gap:8px">
+    <sc-if value="{{ panelSwitch }}" hint-placeholder-val="{{ true }}">
+      <div style="flex:none;display:flex;gap:3px;height:26px">
+        <button onClick="{{ viewProj }}" title="Projects and due tasks" style="flex:1;min-width:0;padding:0 10px 2px 12px;display:flex;align-items:flex-end;border:none;border-radius:13px 0 0 13px;background:{{ projTabBg }};color:#000000;cursor:pointer;font:600 14px 'Antonio',sans-serif;letter-spacing:.04em;white-space:nowrap" style-hover="filter:brightness(1.15)">Projects</button>
+        <button onClick="{{ logToLeft }}" title="Captain's log on this side, next to the timeline" style="flex:1;min-width:0;padding:0 12px 2px 10px;display:flex;align-items:flex-end;border:none;border-radius:{{ logLeftRad }};background:{{ logLeftBg }};color:#000000;cursor:pointer;font:600 14px 'Antonio',sans-serif;letter-spacing:.04em;white-space:nowrap" style-hover="filter:brightness(1.15)">{{ logTabLabel }}</button>
+        <sc-if value="{{ showHandle }}" hint-placeholder-val="{{ true }}"><button onClick="{{ foldPanel }}" title="Fold this side away" aria-label="Fold this side away" style="flex:none;width:34px;padding:0 4px 2px 0;border:none;border-radius:0 13px 13px 0;background:#CC99CC;color:#000000;cursor:pointer;font:700 16px/1 'Antonio',sans-serif" style-hover="filter:brightness(1.15)">‹</button></sc-if>
+      </div>
+    </sc-if>
     <aside ref="{{ projRef }}" style="flex:{{ projFlex }};width:{{ projW }};max-width:{{ projMaxW }};min-width:0;min-height:0;position:{{ projPos }};top:{{ projTop }};left:0;bottom:{{ projBottom }};z-index:{{ projZ }};max-height:{{ projMaxH }};overflow:auto;box-sizing:border-box;display:{{ projDisplay }};flex-direction:column;gap:18px;padding:{{ projPadIn }};border-radius:{{ projRad }};border:1.5px dashed {{ projBorder }};box-shadow:{{ projShadow }};overscroll-behavior:contain;background:{{ projBg }}">
       <sc-if value="{{ hasTray }}" hint-placeholder-val="{{ false }}">
         <section style="display:flex;flex-direction:column;gap:6px">
@@ -117,6 +216,7 @@
           <sc-for list="{{ tray }}" as="t" hint-placeholder-count="2">
             <div onPointerDown="{{ t.onDrag }}" onMouseEnter="{{ t.enter }}" onMouseLeave="{{ t.leave }}" title="{{ t.title }}" style="height:{{ rowH }}px;flex:none;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:0 2px 0 4px;border-radius:4px;opacity:{{ t.opacity }};cursor:grab;touch-action:{{ ta }};user-select:none;-webkit-user-select:none;overflow:hidden" style-hover="background:#111111">
               <button onPointerDown="{{ stop }}" onClick="{{ t.markDone }}" title="{{ t.doneTitle }}" style="flex:none;width:18px;height:22px;padding:0;display:flex;align-items:center;justify-content:center;border:none;background:transparent;cursor:pointer" style-hover="opacity:.8"><span style="width:12px;height:12px;box-sizing:content-box;border-radius:6px;border:2px solid #FF9966;background:transparent"></span></button>
+              <sc-if value="{{ t.hasMark }}" hint-placeholder-val="{{ false }}"><span title="{{ t.markTip }}" style="flex:none;padding:0 6px 1px 7px;border-radius:9px 0 0 9px;background:#000000;color:{{ t.markBg }};font:700 13px/1.35 'Antonio',sans-serif">{{ t.mark }}</span></sc-if>
               <span style="flex:1;min-width:0;font:400 17px/1.25 'Antonio',sans-serif;letter-spacing:.03em;color:{{ t.titleColor }};overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ t.title }}</span>
               <span style="flex:none;font:400 15px/1.25 'Antonio',sans-serif;color:{{ t.tagText }};white-space:nowrap">{{ t.tag }}</span>
               <span style="flex:none;font:400 15px/1.25 'Antonio',sans-serif;color:#9999CC;white-space:nowrap">{{ t.dur }}</span>
@@ -174,6 +274,7 @@
               <sc-if value="{{ t.hasCheck }}" hint-placeholder-val="{{ true }}">
                 <button onPointerDown="{{ stop }}" onClick="{{ t.toggle }}" title="{{ t.checkTitle }}" style="flex:none;width:18px;height:22px;padding:0;display:flex;align-items:center;justify-content:center;border:none;background:transparent;cursor:pointer" style-hover="opacity:.8"><span style="width:12px;height:12px;box-sizing:content-box;border-radius:6px;border:2px solid {{ t.checkC }};background:{{ t.checkBg }}"></span></button>
               </sc-if>
+              <sc-if value="{{ t.hasMark }}" hint-placeholder-val="{{ false }}"><span title="{{ t.markTip }}" style="flex:none;padding:0 6px 1px 7px;border-radius:9px 0 0 9px;background:#000000;color:{{ t.markBg }};font:700 13px/1.35 'Antonio',sans-serif">{{ t.mark }}</span></sc-if>
               <span title="{{ t.title }}" style="flex:1;min-width:0;font:400 17px/1.25 'Antonio',sans-serif;letter-spacing:.03em;color:{{ t.titleColor }};text-decoration:{{ t.deco }};overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ t.title }}</span>
               <span style="flex:none;font:400 15px/1.25 'Antonio',sans-serif;color:{{ t.checkC }};white-space:nowrap">{{ t.meta }}</span>
             </div>
@@ -185,7 +286,7 @@
           </div>
           </sc-if>
           <sc-if value="{{ p.hasClear }}" hint-placeholder-val="{{ false }}">
-            <button onClick="{{ p.clearDone }}" title="Finished tasks move to the Done log at midnight. Click to move them now." style="align-self:flex-start;padding:2px 0;border:none;background:transparent;cursor:pointer;font:500 13.5px 'Antonio',sans-serif;color:#9999CC;text-decoration:underline;text-underline-offset:2px" style-hover="color:#FF9900">{{ p.clearLabel }}</button>
+            <button onClick="{{ p.clearDone }}" title="Finished tasks move to Done at midnight. Click to move them now." style="align-self:flex-start;padding:2px 0;border:none;background:transparent;cursor:pointer;font:500 13.5px 'Antonio',sans-serif;color:#9999CC;text-decoration:underline;text-underline-offset:2px" style-hover="color:#FF9900">{{ p.clearLabel }}</button>
           </sc-if>
           </div>
           </sc-if>
@@ -196,21 +297,24 @@
       </sc-if>
       <div contentEditable="plaintext-only" suppressContentEditableWarning="{{ true }}" role="textbox" onKeyDown="{{ newProjectKey }}" onInput="{{ phInput }}" data-ph="+ New project" style="flex:none;height:32px;box-sizing:border-box;padding:3px 8px 0;display:block;line-height:26px;white-space:nowrap;overflow:hidden;cursor:text;border-radius:6px;border:1.5px dashed #555577;background:transparent;font:600 15px 'Antonio',sans-serif;outline:none" style-focus="border-style:solid;border-color:#FF9900;background:#111111"></div>
     </aside>
+      <sc-if value="{{ logLeft }}" hint-placeholder-val="{{ false }}"><sc-use name="log"></sc-use></sc-if>
+    </div>
     <sc-if value="{{ showHandle }}" hint-placeholder-val="{{ true }}">
       <div onPointerDown="{{ startResize }}" onDoubleClick="{{ resetResize }}" title="Drag to resize · double-click to reset" style="flex:none;align-self:stretch;width:24px;margin:0 4px;cursor:col-resize;display:flex;justify-content:center;touch-action:none">
         <div style="width:2px;height:100%;border-radius:1px;background:{{ handleBg }}" style-hover="background:#FF9900"></div>
       </div>
     </sc-if>
     <div style="flex:{{ tlFlex }};min-width:0;min-height:0;display:flex;flex-direction:column;gap:10px">
-      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px">
-        <div style="display:flex;align-items:center;gap:10px">
+      <div style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:6px 16px">
+        <div style="min-width:0;max-width:100%;display:flex;align-items:center;gap:10px">
           <div style="flex:none;display:flex;gap:3px;height:26px">
             <button onClick="{{ viewDay }}" title="Daily timeline" style="padding:0 10px 2px 12px;display:flex;align-items:flex-end;border:none;border-radius:13px 0 0 13px;background:{{ dayTabBg }};color:#000000;cursor:pointer;font:600 14px 'Antonio',sans-serif;letter-spacing:.04em" style-hover="filter:brightness(1.15)">Day</button>
             <button onClick="{{ viewWW }}" title="Monday to Friday, one column per day" style="padding:0 10px 2px;display:flex;align-items:flex-end;border:none;border-radius:0;background:{{ wwTabBg }};color:#000000;cursor:pointer;font:600 14px 'Antonio',sans-serif;letter-spacing:.04em;white-space:nowrap" style-hover="filter:brightness(1.15)">Work week</button>
             <button onClick="{{ viewWK }}" title="Monday to Sunday, one column per day" style="padding:0 10px 2px;display:flex;align-items:flex-end;border:none;border-radius:0;background:{{ wkTabBg }};color:#000000;cursor:pointer;font:600 14px 'Antonio',sans-serif;letter-spacing:.04em" style-hover="filter:brightness(1.15)">Week</button>
-            <button onClick="{{ viewSpan }}" title="All projects across weeks" style="padding:0 12px 2px 10px;display:flex;align-items:flex-end;border:none;border-radius:0 13px 13px 0;background:{{ spanTabBg }};color:#000000;cursor:pointer;font:600 14px 'Antonio',sans-serif;letter-spacing:.04em" style-hover="filter:brightness(1.15)">Span</button>
+            <button onClick="{{ viewSpan }}" title="All projects across weeks" style="padding:0 12px 2px 10px;display:flex;align-items:flex-end;border:none;border-radius:{{ spanTabRad }};background:{{ spanTabBg }};color:#000000;cursor:pointer;font:600 14px 'Antonio',sans-serif;letter-spacing:.04em" style-hover="filter:brightness(1.15)">Span</button>
+            <sc-if value="{{ logTabOn }}" hint-placeholder-val="{{ true }}"><button onClick="{{ logToRight }}" title="Captain's log on this side, next to the projects" style="padding:0 12px 2px 10px;display:flex;align-items:flex-end;border:none;border-radius:0 13px 13px 0;background:{{ logRightBg }};color:#000000;cursor:pointer;font:600 14px 'Antonio',sans-serif;letter-spacing:.04em;white-space:nowrap" style-hover="filter:brightness(1.15)">{{ logTabLabel }}</button></sc-if>
           </div>
-          <div style="font:400 15px 'Antonio',sans-serif;letter-spacing:.08em;color:#FF9900">{{ colHead }}</div>
+          <div title="{{ colHead }}" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:{{ headWrap }};font:400 15px 'Antonio',sans-serif;letter-spacing:.08em;color:#FF9900">{{ colHead }}</div>
           <sc-if value="{{ kickOn }}" hint-placeholder-val="{{ false }}">
             <button onClick="{{ kickOut }}" title="{{ kickTip }}" style="flex:none;height:26px;padding:0 12px 2px;display:flex;align-items:flex-end;border:none;border-radius:13px;background:#FF9966;color:#000000;cursor:pointer;font:600 14px 'Antonio',sans-serif;letter-spacing:.04em;white-space:nowrap" style-hover="filter:brightness(1.15)">{{ kickLabel }}</button>
           </sc-if>
@@ -218,11 +322,13 @@
             <button onClick="{{ clearFocus }}" title="Focused — other projects are quieted. Click to show all" style="flex:none;height:26px;padding:0 6px 2px 12px;display:flex;align-items:flex-end;gap:8px;border:none;border-radius:13px;background:{{ focusC }};color:#000000;cursor:pointer;font:600 14px 'Antonio',sans-serif;letter-spacing:.04em;white-space:nowrap" style-hover="filter:brightness(1.15)"><span>Focus · {{ focusName }}</span><span style="align-self:center;width:18px;height:18px;border-radius:9px;background:#000000;color:{{ focusC }};display:flex;align-items:center;justify-content:center;font:700 13px/1 'Antonio',sans-serif">×</span></button>
           </sc-if>
         </div>
-        <div title="Share of today's booked time: recurring routine vs one-off progress work" style="flex:1 1 220px;max-width:100%;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:4px 8px;font:400 15px 'Antonio',sans-serif;letter-spacing:.08em;color:#FFCC99;white-space:nowrap">
+        <sc-if value="{{ routineOn }}" hint-placeholder-val="{{ true }}">
+        <div title="Share of today's booked time: recurring routine vs one-off progress work" style="flex:1 1 280px;max-width:100%;min-height:26px;display:flex;justify-content:flex-end;align-items:center;gap:8px;font:400 15px 'Antonio',sans-serif;letter-spacing:.08em;color:#FFCC99;white-space:nowrap">
           <span>Routine {{ routineLabel }}</span>
           <div style="flex:0 1 140px;min-width:40px;height:10px;background:#333333;display:flex"><div style="width:{{ routinePct }}%;background:#FFCC99"></div></div>
           <span>Progress {{ progressLabel }}</span>
         </div>
+        </sc-if>
       </div>
       <sc-if value="{{ spanOn }}" hint-placeholder-val="{{ false }}">
       <div style="flex:1;min-height:0;overflow:auto;padding:4px 0 16px;box-sizing:border-box;overscroll-behavior:contain">
@@ -341,6 +447,7 @@
         </div>
       </div>
       </sc-if>
+      <sc-if value="{{ logRight }}" hint-placeholder-val="{{ false }}"><sc-use name="log"></sc-use></sc-if>
       <div ref="{{ tlScrollRef }}" style="display:{{ dayDisplay }};flex:1;min-height:0;overflow-y:{{ tlOverflow }};overflow-x:hidden;padding:12px 0 16px;box-sizing:border-box;overscroll-behavior:contain">
       <div style="position:relative;height:{{ tlHeight }}px;padding-left:52px">
         <sc-for list="{{ ticks }}" as="t" hint-placeholder-count="12">
@@ -351,6 +458,7 @@
           <sc-for list="{{ blocks }}" as="b" hint-placeholder-count="8">
             <div onPointerDown="{{ b.onShift }}" onMouseEnter="{{ b.enter }}" onMouseLeave="{{ b.leave }}" style="position:absolute;left:{{ b.left }};width:{{ b.width }};top:{{ b.top }}px;height:{{ b.h }}px;z-index:{{ b.z }};opacity:{{ b.opacity }};transition:{{ b.trans }};box-sizing:border-box;display:flex;align-items:{{ b.align }};gap:8px;padding-top:{{ b.pv }};padding-bottom:{{ b.pv }};padding-right:{{ b.pr }};border-radius:0 999px 999px 0;background:{{ b.bg }};border-top:1.5px solid {{ b.border }};border-right:1.5px solid {{ b.border }};border-bottom:1.5px solid {{ b.border }};border-left:{{ b.lw }} solid {{ b.lc }};padding-left:{{ b.pl }};box-shadow:{{ b.shadow }};cursor:{{ b.cursor }};touch-action:{{ ta }};user-select:none;-webkit-user-select:none;overflow:hidden">
               <button onPointerDown="{{ stop }}" onClick="{{ b.toggle }}" title="{{ b.checkTitle }}" style="flex:none;width:18px;height:22px;padding:0;display:{{ b.checkDisplay }};align-items:center;justify-content:center;border:none;background:transparent;cursor:pointer" style-hover="opacity:.7"><span style="width:16px;height:16px;box-sizing:border-box;border-radius:6px;border:3px solid {{ b.checkBorder }};background:{{ b.checkBg }};display:flex;align-items:center;justify-content:center" style-hover="background:{{ b.checkHover }}"><span style="width:8px;height:2px;border-radius:1px;background:#000000;display:{{ b.markDisplay }}"></span></span></button>
+              <sc-if value="{{ b.hasMark }}" hint-placeholder-val="{{ false }}"><span title="{{ b.markTip }}" style="flex:none;padding:1px 6px 2px 7px;border-radius:9px 0 0 9px;background:{{ b.metaColor }};color:{{ b.bg }};font:700 13px/1.2 'Antonio',sans-serif">{{ b.mark }}</span></sc-if>
               <div style="flex:1;min-width:0;display:{{ b.textDisplay }};flex-wrap:{{ b.wrap }};align-items:baseline;column-gap:10px;row-gap:1px;overflow:hidden">
                 <span style="font:700 16px/1.15 'Antonio',sans-serif;letter-spacing:.03em;color:{{ b.titleColor }};text-decoration:{{ b.deco }};overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%">{{ b.title }}</span>
                 <span style="min-width:0;font:400 13.5px/1.25 'Antonio',sans-serif;color:{{ b.metaColor }};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ b.meta }}</span>
@@ -405,8 +513,9 @@
 <sc-if value="{{ phone }}" hint-placeholder-val="{{ false }}">
   <div style="flex:none;position:relative;z-index:70;display:flex;gap:3px;height:48px;padding:0 0 max(10px,env(safe-area-inset-bottom))">
     <button onClick="{{ toggleSheet }}" style="flex:1;min-width:0;display:flex;align-items:flex-end;justify-content:space-between;gap:8px;padding:0 12px 7px 20px;border:none;border-radius:24px 0 0 24px;background:{{ sheetBtnBg }};color:#000000;cursor:pointer;font:600 16px 'Antonio',sans-serif;letter-spacing:.04em;white-space:nowrap" style-active="filter:brightness(1.15)"><span>{{ sheetBtnLabel }}</span><span>{{ phUnsched }}</span></button>
-    <button onClick="{{ openDue }}" style="flex:none;width:88px;display:flex;align-items:flex-end;justify-content:center;padding:0 0 7px;border:none;border-radius:0;background:#FF9966;color:#000000;cursor:pointer;font:600 16px 'Antonio',sans-serif;letter-spacing:.04em;white-space:nowrap" style-active="filter:brightness(1.15)">{{ dueLabel }}</button>
-    <button onClick="{{ addTask }}" style="flex:none;width:84px;box-sizing:border-box;display:flex;align-items:flex-end;padding:0 0 7px 12px;border:none;border-radius:0 24px 24px 0;background:#FF9900;color:#000000;cursor:pointer;font:600 16px 'Antonio',sans-serif;letter-spacing:.04em;white-space:nowrap" style-active="filter:brightness(1.15)">+ Task</button>
+    <button onClick="{{ openDue }}" style="flex:none;width:66px;display:flex;align-items:flex-end;justify-content:center;padding:0 0 7px;border:none;border-radius:0;background:#FF9966;color:#000000;cursor:pointer;font:600 16px 'Antonio',sans-serif;letter-spacing:.04em;white-space:nowrap" style-active="filter:brightness(1.15)">{{ dueLabel }}</button>
+    <button onClick="{{ phLogbook }}" style="flex:none;width:78px;display:flex;align-items:flex-end;justify-content:center;padding:0 0 7px;border:none;border-radius:0;background:{{ phLogBg }};color:#000000;cursor:pointer;font:600 16px 'Antonio',sans-serif;letter-spacing:.04em;white-space:nowrap" style-active="filter:brightness(1.15)">{{ phLogLabel }}</button>
+    <button onClick="{{ addTask }}" style="flex:none;width:80px;box-sizing:border-box;display:flex;align-items:flex-end;padding:0 0 7px 12px;border:none;border-radius:0 24px 24px 0;background:#FF9900;color:#000000;cursor:pointer;font:600 16px 'Antonio',sans-serif;letter-spacing:.04em;white-space:nowrap" style-active="filter:brightness(1.15)">+ Task</button>
   </div>
 </sc-if>
 </div>
@@ -468,6 +577,71 @@
         <button onClick="{{ closeImport }}" style="height:32px;padding:0 14px;border:none;border-radius:16px 0 0 16px;background:#9999CC;color:#000000;cursor:pointer;font:600 15px 'Antonio',sans-serif;letter-spacing:.04em" style-hover="filter:brightness(1.15)">Cancel</button>
         <button onClick="{{ doImport }}" style="height:32px;padding:0 14px;border:none;border-radius:0 16px 16px 0;background:#99CCFF;color:#000000;cursor:pointer;font:600 15px 'Antonio',sans-serif;letter-spacing:.04em;opacity:{{ importOpacity }}" style-hover="filter:brightness(1.15)">Import</button>
       </div>
+    </div>
+  </div>
+</sc-if>
+<sc-if value="{{ hasFile }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ closeFile }}" style="position:fixed;inset:0;z-index:97;background:rgba(0,0,0,.6)"></div>
+  <div data-file-sheet="1" style="position:fixed;left:{{ sheetL }};top:{{ sheetT }};right:{{ sheetR }};bottom:{{ sheetB }};transform:{{ sheetX }};width:{{ sheetW }};border-radius:{{ sheetRad }};z-index:98;max-height:92dvh;overflow:auto;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;padding:16px;background:#000000;border:2px solid #99CCFF">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="font:700 22px/1 'Antonio',sans-serif;letter-spacing:.04em;color:#99CCFF">File {{ fileCode }}</span><button onClick="{{ closeFile }}" style="height:36px;padding:0 16px 1px;border:none;border-radius:0 18px 18px 0;background:#9999CC;color:#000000;cursor:pointer;font:600 15px 'Antonio',sans-serif;letter-spacing:.04em;white-space:nowrap" style-hover="filter:brightness(1.15)">Cancel</button></div>
+    <textarea value="{{ fileTitle }}" onChange="{{ setFileTitle }}" rows="1" aria-label="Task title" style="flex:none;resize:none;padding:8px 10px;box-sizing:border-box;border-radius:6px;border:1.5px solid #555577;background:#111111;outline:none;color:#FFFFFF;font:400 17px/1.35 'Antonio',sans-serif;letter-spacing:.03em;field-sizing:content;min-height:42px;max-height:120px" style-focus="border-color:#FF9900"></textarea>
+    <div style="flex:none;display:flex;flex-wrap:wrap;gap:5px;align-items:center">
+      <sc-for list="{{ fileWhen }}" as="c" hint-placeholder-count="3"><button onClick="{{ c.go }}" style="flex:none;height:{{ fileChipH }}px;padding:0 12px 1px;border-radius:999px;border:1.5px solid {{ c.border }};background:{{ c.bg }};color:{{ c.color }};cursor:pointer;font:600 14px 'Antonio',sans-serif;letter-spacing:.04em;white-space:nowrap" style-hover="filter:brightness(1.15)">{{ c.label }}</button></sc-for>
+      <input type="date" value="{{ fileDate }}" onChange="{{ setFileDate }}" aria-label="Another day" style="height:{{ fileChipH }}px;box-sizing:border-box;padding:0 6px;border-radius:5px;border:1.5px solid {{ fileDateBorder }};background:#111111;font:500 15px 'Antonio',sans-serif">
+    </div>
+    <div style="flex:none;display:flex;flex-wrap:wrap;gap:5px"><sc-for list="{{ fileDurs }}" as="c" hint-placeholder-count="4"><button onClick="{{ c.go }}" style="flex:none;height:{{ fileChipH }}px;padding:0 12px 1px;border-radius:999px;border:1.5px solid {{ c.border }};background:{{ c.bg }};color:{{ c.color }};cursor:pointer;font:600 14px 'Antonio',sans-serif;letter-spacing:.04em;white-space:nowrap" style-hover="filter:brightness(1.15)">{{ c.label }}</button></sc-for></div>
+    <sc-if value="{{ newOff }}" hint-placeholder-val="{{ true }}">
+      <div style="flex:none;display:flex;align-items:baseline;justify-content:space-between;gap:8px"><span style="font:400 13px 'Antonio',sans-serif;letter-spacing:.08em;color:#9999CC">Tap a project to file it there</span></div>
+      <input value="{{ fileQ }}" onChange="{{ setFileQ }}" onKeyDown="{{ fileQKey }}" autoFocus="{{ fileFocus }}" autoComplete="off" placeholder="Find a project" style="flex:none;height:{{ searchH }}px;padding:0 10px;box-sizing:border-box;border-radius:6px;border:1.5px solid #555577;background:#111111;outline:none;border-color:#FF9966;font:400 16px 'Antonio',sans-serif;letter-spacing:.04em">
+      <button onClick="{{ startNew }}" style="flex:none;height:{{ fileRowH }}px;padding:0 12px 1px;border:1.5px dashed #555577;border-radius:0 17px 17px 0;background:transparent;color:#FF9900;cursor:pointer;font:600 16px 'Antonio',sans-serif;letter-spacing:.04em;text-align:left" style-hover="background:#222233">+ New project</button>
+      <div style="flex:1 1 auto;min-height:120px;max-height:44dvh;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:4px">
+        <sc-for list="{{ fileProjects }}" as="p" hint-placeholder-count="5">
+          <button onClick="{{ p.go }}" data-file-project="1" style="flex:none;height:{{ fileRowH }}px;display:flex;align-items:center;padding:0 14px 1px 12px;border:none;border-radius:0 17px 17px 0;background:{{ p.bg }};color:#000000;cursor:pointer;font:600 16px 'Antonio',sans-serif;letter-spacing:.04em;text-align:left" style-hover="filter:brightness(1.15)" style-active="filter:brightness(1.15)"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ p.name }}</span></button>
+        </sc-for>
+        <sc-if value="{{ fileNone }}" hint-placeholder-val="{{ false }}"><span style="padding:8px 2px;font:400 15px 'Antonio',sans-serif;color:#9999CC">No project by that name.</span></sc-if>
+      </div>
+    </sc-if>
+    <sc-if value="{{ newOn }}" hint-placeholder-val="{{ false }}">
+      <span style="font:400 13px 'Antonio',sans-serif;letter-spacing:.08em;color:#9999CC">New project name</span>
+      <input value="{{ newName }}" onChange="{{ setNewName }}" onKeyDown="{{ newKey }}" autoFocus="{{ true }}" autoComplete="off" style="flex:none;height:42px;padding:0 10px;box-sizing:border-box;border-radius:6px;border:1.5px solid #555577;background:#111111;outline:none;border-color:#FF9900;font:600 17px 'Antonio',sans-serif;letter-spacing:.04em">
+      <button onClick="{{ newGo }}" style="height:36px;padding:0 16px 1px;border:none;border-radius:0 18px 18px 0;background:#FF9900;color:#000000;cursor:pointer;font:600 15px 'Antonio',sans-serif;letter-spacing:.04em;white-space:nowrap;flex:none;align-self:flex-start;opacity:{{ newOp }}" style-hover="filter:brightness(1.15)">{{ newLabel }}</button>
+      <span style="font:400 14px/1.5 'Antonio',sans-serif;letter-spacing:.03em;color:#9999CC">Keep the name and the note becomes the project itself. Change it and the note goes in as the first task.</span>
+    </sc-if>
+  </div>
+</sc-if>
+<sc-if value="{{ hasAnswer }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ skipAns }}" style="position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.6)"></div>
+  <div data-answer-sheet="1" style="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:100;width:min(440px,calc(100vw - 24px));max-height:92dvh;overflow:auto;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;padding:16px;background:#000000;border:2px solid #99CCFF;border-radius:0 22px 22px 0">
+    <span style="font:700 22px/1 'Antonio',sans-serif;letter-spacing:.04em;color:#99CCFF">What was the answer?</span>
+    <span style="font:400 17px/1.35 'Antonio',sans-serif;letter-spacing:.03em;text-transform:none;color:#FFFFFF;overflow-wrap:anywhere">{{ ansQuestion }}</span>
+    <textarea value="{{ ansText }}" onChange="{{ setAns }}" onKeyDown="{{ ansKey }}" autoFocus="{{ true }}" rows="3" aria-label="Answer" style="resize:vertical;padding:8px 10px;box-sizing:border-box;border-radius:6px;border:1.5px solid #555577;background:#111111;outline:none;color:#FFCC99;font:400 17px/1.4 'Antonio',sans-serif;letter-spacing:.03em" style-focus="border-color:#99CCFF"></textarea>
+    <div style="display:flex;justify-content:flex-end;gap:3px"><button onClick="{{ skipAns }}" style="height:36px;padding:0 16px 1px;border:none;border-radius:18px 0 0 18px;background:#9999CC;color:#000000;cursor:pointer;font:600 15px 'Antonio',sans-serif;letter-spacing:.04em;white-space:nowrap" style-hover="filter:brightness(1.15)">No answer</button><button onClick="{{ saveAns }}" style="height:36px;padding:0 16px 1px;border:none;border-radius:0 18px 18px 0;background:#99CCFF;color:#000000;cursor:pointer;font:600 15px 'Antonio',sans-serif;letter-spacing:.04em;white-space:nowrap" style-hover="filter:brightness(1.15)">Save answer</button></div>
+  </div>
+</sc-if>
+<sc-if value="{{ hasCodes }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ closeCodes }}" style="position:fixed;inset:0;z-index:97;background:rgba(0,0,0,.6)"></div>
+  <div data-codes-sheet="1" style="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:100;width:min(440px,calc(100vw - 24px));max-height:92dvh;overflow:auto;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;padding:16px;background:#000000;border:2px solid #FF9900;border-radius:0 22px 22px 0">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="font:700 22px/1 'Antonio',sans-serif;letter-spacing:.04em;color:#FF9900">Log codes</span><button onClick="{{ closeCodes }}" style="height:36px;padding:0 16px 1px;border:none;border-radius:0 18px 18px 0;background:#9999CC;color:#000000;cursor:pointer;font:600 15px 'Antonio',sans-serif;letter-spacing:.04em;white-space:nowrap" style-hover="filter:brightness(1.15)">Done</button></div>
+    <sc-for list="{{ codeRows }}" as="c" hint-placeholder-count="3">
+      <div style="display:flex;align-items:center;gap:10px;min-height:34px">
+        <span style="flex:none;width:32px;height:28px;box-sizing:border-box;padding:0 0 1px 3px;display:flex;align-items:center;justify-content:center;border-radius:14px 0 0 14px;background:{{ c.bg }};color:#000000;font:700 17px/1 'Antonio',sans-serif">{{ c.code }}</span>
+        <span style="flex:1;min-width:0;font:600 17px 'Antonio',sans-serif;letter-spacing:.04em;color:#FFCC99">{{ c.name }}</span>
+        <span style="flex:none;font:400 14px 'Antonio',sans-serif;letter-spacing:.06em;color:#9999CC">{{ c.kind }}</span>
+        <sc-if value="{{ c.own }}" hint-placeholder-val="{{ false }}"><button onClick="{{ c.remove }}" title="Entries keep their letter" style="flex:none;height:28px;padding:0 10px 1px;border:1.5px solid #555577;border-radius:999px;background:transparent;color:#CC6666;cursor:pointer;font:600 14px 'Antonio',sans-serif;letter-spacing:.04em" style-hover="border-color:#CC6666">Remove</button></sc-if>
+      </div>
+    </sc-for>
+    <span style="font:400 13px 'Antonio',sans-serif;letter-spacing:.08em;color:#9999CC">Add a code</span>
+    <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:stretch">
+      <input value="{{ newCode }}" onChange="{{ setNewCode }}" onKeyDown="{{ codeKey }}" autoComplete="off" aria-label="Letter" placeholder="M" style="width:48px;height:38px;padding:0;text-align:center;box-sizing:border-box;border-radius:6px;border:1.5px solid #555577;background:#111111;outline:none;font:700 18px 'Antonio',sans-serif" style-focus="border-color:#FF9900">
+      <input value="{{ newCodeName }}" onChange="{{ setNewCodeName }}" onKeyDown="{{ codeKey }}" autoComplete="off" aria-label="Name" placeholder="Name, or a person's" style="flex:1 1 140px;min-width:0;height:38px;padding:0 10px;box-sizing:border-box;border-radius:6px;border:1.5px solid #555577;background:#111111;outline:none;font:400 16px 'Antonio',sans-serif;letter-spacing:.04em" style-focus="border-color:#FF9900">
+      <div style="flex:none;display:flex;gap:3px;height:38px">
+        <button onClick="{{ setTodo }}" style="padding:0 12px 1px 14px;border:none;border-radius:19px 0 0 19px;background:{{ codeTodo.bg }};color:{{ codeTodo.color }};cursor:pointer;font:600 15px 'Antonio',sans-serif;letter-spacing:.04em">To-do</button>
+        <button onClick="{{ setNote }}" style="padding:0 14px 1px 12px;border:none;border-radius:0 19px 19px 0;background:{{ codeNote.bg }};color:{{ codeNote.color }};cursor:pointer;font:600 15px 'Antonio',sans-serif;letter-spacing:.04em">Note</button>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+      <span style="font:400 14px/1.45 'Antonio',sans-serif;letter-spacing:.03em;color:#9999CC">{{ codeHint }}</span>
+      <button onClick="{{ addCode }}" style="height:36px;padding:0 16px 1px;border:none;border-radius:0 18px 18px 0;background:#FF9900;color:#000000;cursor:pointer;font:600 15px 'Antonio',sans-serif;letter-spacing:.04em;white-space:nowrap;opacity:{{ codeOp }}" style-hover="filter:brightness(1.15)">Add</button>
     </div>
   </div>
 </sc-if>
@@ -758,7 +932,7 @@
   <div onClick="{{ closeLog }}" style="position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.6)"></div>
   <aside style="position:fixed;top:0;right:0;bottom:0;z-index:90;width:{{ edW }};box-sizing:border-box;overflow:auto;display:flex;flex-direction:column;gap:20px;padding:22px 20px 40px;background:#000000;border-left:1.5px solid #FF9900;box-shadow:-12px 0 32px rgba(0,0,0,.12)">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-      <h2 style="margin:0;font:600 24px/1.2 'Antonio',sans-serif">Done log</h2>
+      <h2 style="margin:0;font:600 24px/1.2 'Antonio',sans-serif">Done</h2>
       <button onClick="{{ closeLog }}" title="Close" style="width:32px;height:32px;border-radius:999px;border:1.5px solid #555577;background:transparent;cursor:pointer;font:600 18px/1 'Antonio',sans-serif">×</button>
     </div>
     <p style="margin:0;font:400 14px/1.5 'Antonio',sans-serif;color:#9999CC;text-wrap:pretty">Finished one-off tasks stay in their project until midnight, then move here. Their blocks stay on past days. Restore puts a task back in its project as not done.</p>

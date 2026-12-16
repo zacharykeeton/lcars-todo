@@ -198,11 +198,13 @@ export const Drag = Base => class Drag extends Base {
   }
   moveToProject(d) {
     const st = this.state, t = st.tasks.find(x => x.id === d.id); if (!t) return this.setState({ drag: null });
-    const nt = { ...t, project: d.xproj }, rest = st.tasks.filter(x => x.id !== t.id);
-    let k = d.xBefore ? rest.findIndex(x => x.id === d.xBefore) : -1;
-    if (k < 0) { const last = rest.map(x => x.project).lastIndexOf(d.xproj); k = last < 0 ? rest.length : last + 1; }
-    rest.splice(k, 0, nt);
-    this.commit({ tasks: rest, drag: null });
+    this.commit({ tasks: this.placeTask(st.tasks.filter(x => x.id !== t.id), { ...t, project: d.xproj }, d.xBefore), drag: null });
+  }
+  // The task list with t in it: right above the task `before`, else below the last one of its project.
+  placeTask(tasks, t, before) {
+    let k = before ? tasks.findIndex(x => x.id === before) : -1;
+    if (k < 0) { const last = tasks.map(x => x.project).lastIndexOf(t.project); k = last < 0 ? tasks.length : last + 1; }
+    return [...tasks.slice(0, k), t, ...tasks.slice(k)];
   }
   addPreview(d) { const S = Math.round((this.timeMap(d.orig).inv(d.tlY) - this.LO) / this.snap) * this.snap + this.LO; return dayplan.insertAt(d.orig, this.newInst(d), S); }
   newInst(d) { const t = d.task; return { id: d.newId, task: t.id, gap: 0, done: false, dur: t.dur, title: t.title, project: t.project, repeat: t.repeat }; }
@@ -255,6 +257,7 @@ export const Drag = Base => class Drag extends Base {
     const d = this.state.drag; this.endDrag(); if (!d) return;
     this._dragEnd = Date.now();
     const st = this.state, D = st.day;
+    if (d.entry) { this._logDragged = d.moved ? Date.now() : 0; if (!d.moved) return this.setState({ drag: null }); if (d.fresh) return this.dropEntry(d); }
     if (d.moved && d.xproj) return this.moveToProject(d);
     if (d.mode === 'preorder' || (d.mode === 'add' && (d.inList || d.noTimeline || !d.moved))) {
       if (!d.moved || !d.order) return this.setState({ drag: null, edit: d.moved ? null : { task: d.id } });

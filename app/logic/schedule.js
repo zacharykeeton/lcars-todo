@@ -136,8 +136,9 @@ export const Schedule = Base => class Schedule extends Base {
       return { ...t, lastDone: t.prevDone ?? null, dueBy: t.prevDueBy ?? t.dueBy ?? null };
     });
     this.commit({ tasks, days: { ...st.days, [D]: dayplan.strip(list) } });
+    if (nv && !inst.repeat) this.askAnswer(inst.task);
   }
-  toggleTask(id) {
+  toggleTask(id, ask = true) {
     const st = this.state, t = st.tasks.find(x => x.id === id); if (!t) return;
     if (t.repeat?.days) {
       const T = st.day, list = this.dayList(T), inst = list.find(i => i.task === id);
@@ -152,6 +153,7 @@ export const Schedule = Base => class Schedule extends Base {
     const nv = !t.done, days = {};
     Object.entries(st.days).forEach(([d, l]) => (days[d] = l.map(i => i.task === id ? { ...i, done: nv } : i)));
     this.commit({ tasks: st.tasks.map(x => x.id === id ? { ...x, done: nv, doneAt: nv ? cal.todayIso() : null, archived: false } : x), days });
+    if (nv && ask) this.askAnswer(id);
   }
   movePatch(instId, fromD, toD, S) {
     const st = this.state, from = this.dayList(fromD), inst = from.find(x => x.id === instId); if (!inst) return null;

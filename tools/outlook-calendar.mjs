@@ -59,7 +59,14 @@ export function merge(old, fresh, from, to, at) {
   return { at, from: old?.from && old.from < from ? old.from : from, to, me: fresh.me, events: [...past, ...fresh.events] };
 }
 
-export async function readCalendar(from, to) {
+// An Outlook that is still starting turns calls away (RPC_E_CALL_REJECTED, RPC_E_SERVERCALL_RETRYLATER): ask again.
+export async function readCalendar(from, to, { read = readOnce, wait = 10000, tries = 3 } = {}) {
+  for (let n = 1; ; n++) {
+    try { return await read(from, to); } catch (e) { if (n >= tries || !/0x80010001|0x8001010A/i.test(e.message)) throw e; }
+    await new Promise(r => setTimeout(r, wait));
+  }
+}
+async function readOnce(from, to) {
   if (process.platform !== 'win32') throw new Error('Reading Outlook needs Windows with classic Outlook installed');
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'lcars-calendar-'));
   try {

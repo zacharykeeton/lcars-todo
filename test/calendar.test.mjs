@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 
 mock.timers.enable({ apis: ['Date'], now: new Date(2026, 11, 11, 9, 30).getTime() }); // Friday
 const { headless } = await import('../tools/headless.mjs');
-const { toEvents, merge } = await import('../tools/outlook-calendar.mjs');
+const { toEvents, merge, readCalendar } = await import('../tools/outlook-calendar.mjs');
 const dayplan = await import('../app/lib/dayplan.js');
 const oc = await import('../app/lib/calendar.js');
 const FRI = '2026-12-11', MON = '2026-12-14', TUE = '2026-12-15', WED = '2026-12-16', THU = '2026-12-17';
@@ -95,4 +95,10 @@ test('toEvents and merge: what is kept of an appointment, and of the days before
   const old = { from: '2026-11-01', events: [{ id: 'p', day: '2026-11-03' }, { id: 'gone', day: '2026-12-01' }] }, m = merge(old, { me: '', events: [a] }, '2026-11-20', '2027-01-30', 'now');
   assert.deepEqual([m.from, m.events.map(e => e.id)], ['2026-11-01', ['p', a.id]]);
   assert.equal(oc.tidy('Canceled:  Big  sync '), 'Big sync');
+});
+
+test('an Outlook that is busy is asked again; any other failure is reported at once', async () => {
+  let n = 0; const busy = async () => { if (++n < 3) throw new Error('rejected (0x80010001)'); return 'ok'; };
+  assert.equal(await readCalendar('', '', { read: busy, wait: 0 }), 'ok'); assert.equal(n, 3);
+  n = 0; await assert.rejects(readCalendar('', '', { read: async () => { n++; throw new Error('no Outlook'); }, wait: 0 }), /no Outlook/); assert.equal(n, 1);
 });

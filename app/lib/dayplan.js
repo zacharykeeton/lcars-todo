@@ -5,7 +5,12 @@
 export const LO = 360;     // 06:00, the earliest time the timeline shows
 export const ANCHOR = 420; // 07:00, where an unpinned first item starts when its gap is 0
 
-export function strip(list) { const F = Number.isFinite; return list.map(({ id, task, gap, done, pin, at }) => { gap = F(gap) ? gap : 0; return pin && F(at) ? { id, task, gap, done, pin, at } : { id, task, gap, done }; }); }
+// The storable form. Outlook's own events (ids 'c-…') are left out, and an item that has its meeting's length is
+// counted at its own again, both without moving anything else.
+export function strip(list) {
+  if (list.some(i => i.ev)) { const s = layout(list), keep = list.map((i, k) => [i, s[k]]).filter(([i]) => !String(i.id).startsWith('c-')); list = regap(keep.map(([i]) => i.ownDur ? { ...i, dur: i.ownDur } : i), keep.map(([, t]) => t)); }
+  const F = Number.isFinite; return list.map(({ id, task, gap, done, pin, at }) => { gap = F(gap) ? gap : 0; return pin && F(at) ? { id, task, gap, done, pin, at } : { id, task, gap, done }; });
+}
 export function layout(items) { const F = Number.isFinite; let t = ANCHOR; return items.map(it => { const s = it.pin && F(it.at) ? it.at : t + (F(it.gap) ? it.gap : 0); t = s + (F(it.dur) ? it.dur : 0); return s; }); }
 export function regap(items, starts) { const F = Number.isFinite; let t = ANCHOR; return items.map((it, i) => { const o = { ...it }, s = F(starts[i]) ? starts[i] : t; o.gap = s - t; if (o.pin) o.at = s; t = s + (F(o.dur) ? o.dur : 0); return o; }); }
 export function overlaps(items) { const s = layout(items); let n = 0; items.forEach((it, i) => { if (i && it.pin) n += Math.max(0, s[i - 1] + items[i - 1].dur - s[i]); }); return n; }
@@ -29,6 +34,11 @@ export function forceAt(items, inst, S) {
   let end = S + ins.dur;
   for (let j = k + 1; j < order.length; j++) { const s = order[j].pin ? order[j].at : Math.max(rs[j - 1], end); starts.push(s); end = s + order[j].dur; }
   return regap(order, starts);
+}
+// Puts an item at S, over whatever is there: nothing else moves.
+export function place(items, inst, S) {
+  const s = layout(items); let k = s.findIndex(x => x > S); if (k < 0) k = items.length;
+  return regap([...items.slice(0, k), inst, ...items.slice(k)], [...s.slice(0, k), S, ...s.slice(k)]);
 }
 export function removeKeep(items, id) {
   const i = items.findIndex(x => x.id === id);

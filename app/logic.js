@@ -10,6 +10,7 @@
 //   weekspan  week, work-week and span views
 //   panels    editor, finished tasks, "unscheduled" indicator
 //   logbook   the captain's log: writing entries, filing them as tasks or projects, answers
+//   calendar  Outlook's events on the day's list, and what was decided about them
 //   view      renderVals(): every value view.html shows
 //
 // Ported from a design-tool prototype; per-device view preferences stay in localStorage (tf-v4-* keys).
@@ -21,6 +22,7 @@ import { Auto } from './logic/auto.js';
 import { WeekSpan } from './logic/weekspan.js';
 import { Panels } from './logic/panels.js';
 import { Logbook } from './logic/logbook.js';
+import { Calendar } from './logic/calendar.js';
 import { View } from './logic/view.js';
 
-export class Component extends View(Logbook(Panels(WeekSpan(Auto(Drag(Fx(Schedule(Core)))))))) {}
+export class Component extends View(Calendar(Logbook(Panels(WeekSpan(Auto(Drag(Fx(Schedule(Core))))))))) {}

@@ -38,12 +38,13 @@ export const WeekSpan = Base => class WeekSpan extends Base {
     const r = e.currentTarget.getBoundingClientRect(), offY = e.clientY - r.top, x0 = e.clientX, y0 = e.clientY;
     let moved = false;
     const mv = ev => {
-      if (!moved && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 4) return; moved = true;
+      if (!moved && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 4) return; moved = true; if (inst.ev) return; // its time is Outlook's
       this.setState({ wkDrag: { inst: inst.id, from: day, dur: inst.dur, project: inst.project, hit: this.wkHit(ev.clientX, ev.clientY - offY) } });
     };
     const up = () => {
       window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
       const wd = this.state.wkDrag; this._dragEnd = Date.now();
+      if (inst.ev) return moved ? undefined : this.openEvent(inst.ev);
       if (!moved) { this.setState({ wkDrag: null, day, edit: inst.block ? null : { task: inst.task, inst: inst.id } }); return this.setView('day'); }
       if (!wd?.hit) return this.setState({ wkDrag: null });
       const { day: to, S } = wd.hit, st = this.state;
@@ -74,6 +75,7 @@ export const WeekSpan = Base => class WeekSpan extends Base {
         if (j > i) { const run = raw.slice(i, j + 1), one = new Set(run.map(x => x.it.project)).size === 1; bs.push({ S: run[0].S, E: Math.max(run[j - i].E, run[0].S + 20 / ppm), sum: run, one }); } else bs.push(raw[i]);
         i = j + 1;
       }
+      this.faintEvents(day).forEach(e => bs.push({ it: { id: 'f-' + e.id, title: this.evTitle(e), dur: e.dur, project: 'cal', ev: e.id, faint: true }, S: e.start, E: e.start + e.dur })); bs.sort((a, b) => a.S - b.S);
       let lanes = [], grp = [], gEnd = -1; const flush = () => { const n = lanes.length; grp.forEach(b => { b.n = n; }); grp = []; lanes = []; };
       bs.forEach(b => { if (b.S >= gEnd) { flush(); gEnd = -1; } let j = lanes.findIndex(e => e <= b.S); if (j < 0) { j = lanes.length; lanes.push(0); } lanes[j] = b.E; b.lane = j; grp.push(b); gEnd = Math.max(gEnd, b.E); }); flush();
       const blocks = bs.map(({ it, S, E, lane, n, sum, one }) => {
@@ -86,11 +88,11 @@ export const WeekSpan = Base => class WeekSpan extends Base {
           bg: quiet ? '#15151F' : it.done ? '#000000' : c.bg, border: quiet ? '#2E2E44' : c.bg, lw: it.block ? '6px' : '1.5px', lc: quiet ? '#2E2E44' : it.block ? '#000000' : c.bg,
           titleColor: quiet ? '#7777AA' : it.done ? c.bg : '#000000', metaColor: quiet ? '#7777AA' : it.done ? '#9999CC' : '#000000', opacity: wd?.inst === it.id ? .35 : 1,
           title: it.title, meta: `${cal.fmt(S)}–${cal.fmt(S + it.dur)}${it.block ? ' · block' : ''}`, showMeta: big, pv: big ? '3px' : '0px', align: big ? 'flex-start' : 'center',
-          tip: `${it.title} · ${cal.fmt(S)}–${cal.fmt(S + it.dur)} · drag to move · click to open day`, down: e => this.startWkDrag(e, it, day) };
+          tip: `${it.title} · ${cal.fmt(S)}–${cal.fmt(S + it.dur)} · ${it.ev ? 'from Outlook · click for more' : 'drag to move · click to open day'}`, down: e => this.startWkDrag(e, it, day), ...(it.faint ? { bg: '#000000', border: '#555577', lc: '#555577', titleColor: '#9999CC', metaColor: '#7777AA' } : {}) };
       });
       const mins = l.reduce((a, it) => a + it.dur, 0), dp = drop && drop.k === k ? drop : null;
       return { day, blocks, ticks, h: Y(hi), bg: day === D ? '#16162A' : '#000000',
-        head: wdy.toLocaleDateString('en-GB', { weekday: 'short' }), num: String(wdy.getDate()), stat: l.length ? cal.dur(mins) : '—',
+        head: wdy.toLocaleDateString('en-GB', { weekday: 'short' }), num: String(wdy.getDate()), stat: this.calDay(day)?.out ? 'Out' : l.length ? cal.dur(mins) : '—',
         headBg: isT ? '#99CCFF' : day === D ? '#FF9900' : '#9999CC', open: () => { this.setState({ day }); this.setView('day'); },
         nowOn: isT && nowM >= lo && nowM <= hi, nowTop: Y(nowM),
         dropOn: !!dp, dropTop: dp ? Y(dp.S) : 0, dropH: dp ? Math.max(18, dp.dur * ppm - 2) : 0, dropLabel: dp ? cal.fmt(dp.S) : '' };

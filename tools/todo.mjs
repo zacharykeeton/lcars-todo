@@ -41,6 +41,7 @@ async function load() {
   try { r = await fetch(BASE + '/api/state'); } catch (e) { fail(`No server at ${BASE}. Start it with: npm run ${DEMO ? 'demo' : 'dev:lan'}`); }
   if (!r.ok) fail(`GET /api/state: HTTP ${r.status}`);
   const s = await r.json();
+  s.calendar = await fetch(BASE + '/api/calendar').then(x => (x.ok ? x.json() : null)).then(c => (c?.events ? c : null), () => null);
   if (!s.data) fail('The server has no saved list yet (the app is still on its sample data).');
   return s;
 }
@@ -75,11 +76,11 @@ function project(logic, q) {
   fail(pick.length ? `"${q}" matches several projects: ${pick.map(p => `${p.name} (${p.id})`).join(', ')}` : `No project matches "${q}". See \`todo.mjs projects\`.`);
 }
 function printDay(logic, D) {
-  const list = logic.dayList(D), s = dayplan.layout(list), names = Object.fromEntries(logic.state.projects.map(p => [p.id, p.name]));
+  const list = logic.dayList(D), s = dayplan.layout(list), names = { ...Object.fromEntries(logic.state.projects.map(p => [p.id, p.name])), cal: '(Outlook)' };
   const total = list.reduce((a, i) => a + i.dur, 0), left = list.filter(i => !i.done).reduce((a, i) => a + i.dur, 0);
   console.log(`${longDate(D)}: ${list.length} item${list.length === 1 ? '' : 's'}, ${cal.dur(total)} planned, ${cal.dur(left)} still to do`);
   list.forEach((i, k) => {
-    const flags = [i.block && 'block', i.repeat && 'repeats', i.pin && 'pinned'].filter(Boolean).join(' ');
+    const flags = [i.block && 'block', i.repeat && 'repeats', i.ev ? 'outlook' : i.pin && 'pinned'].filter(Boolean).join(' ');
     console.log(`  ${cal.fmt(s[k])}-${cal.fmt(s[k] + i.dur)} ${pad(cal.dur(i.dur), 7)} ${i.done ? '[x]' : '[ ]'} ${pad(i.title, 44)} ${pad(names[i.project] ?? '?', 22)} ${pad(flags, 15)} ${i.id}  (task ${i.task})`);
   });
 }

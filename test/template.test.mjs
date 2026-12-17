@@ -18,8 +18,10 @@ test('every name the template reads is provided by renderVals', async () => {
       if (!['true', 'false', 'null', 'undefined'].includes(name) && !loopVars.has(name)) asked.add(name);
 
   const provided = new Set(Object.keys(settings));
+  const calendar = { at: '2026-12-11T09:00:00Z', from: '2026-12-01', to: '2026-12-31', me: '', events: [{ id: 'e1', day: '2026-12-11', start: 600, dur: 30, title: 'Review', busy: 'busy', alone: false }] };
   const panels = [{}, { mini: true }, { auto: { scope: 'all' } }, { doneLog: true },
-    { logFile: { id: 'l1', title: 'x', dur: 30, date: null, time: null, q: '', name: null } }, { answer: { id: 'l2', text: '' } }, { logCodesOn: true }];
+    { logFile: { id: 'l1', title: 'x', dur: 30, date: null, time: null, q: '', name: null } }, { answer: { id: 'l2', text: '' } }, { logCodesOn: true },
+    { calPanel: true, calendar, cal: { on: true } }, { event: { id: 'e1', title: null, every: null, q: '' }, calendar, cal: { on: true } }];
   for (const view of ['day', 'week', 'wweek', 'span', 'log']) for (const width of [390, 700, 1440]) for (const panel of panels) {
     const { logic } = await headless();
     logic.state = { ...logic.state, ...panel, view, panel: view === 'log' ? 'log' : 'projects', wide: width >= 760 || width < 600, phone: width < 600 };

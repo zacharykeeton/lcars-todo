@@ -268,6 +268,7 @@ export const Drag = Base => class Drag extends Base {
     if (!d.moved) {
       if (d.mode === 'add') return this.setState({ drag: null, edit: { task: d.id } });
       const inst = d.orig.find(i => i.id === d.id);
+      if (inst?.ev) { this.setState({ drag: null }); return this.openEvent(inst.ev); }
       if (inst?.block) { this.setState({ drag: null }); return this.setFocus(this.state.focus === inst.project ? null : inst.project); }
       return this.setState({ drag: null, edit: inst ? { task: inst.task, inst: inst.id } : null });
     }

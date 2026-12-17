@@ -1,7 +1,7 @@
 // Runs the app's logic class in Node with no browser, so tests and tools/todo.mjs use the very code the page runs
 // (the day list with its recurring tasks, placement, done/undone rules) instead of a second copy of it.
 //
-//   const { logic, saved } = await headless({ data, autoCfg });
+//   const { logic, saved } = await headless({ data, autoCfg, calendar });
 //   logic.toggleTask(id);        // any method of the class
 //   saved()                      // { data, autoCfg } as the page would have sent to the server, or null if nothing changed
 //

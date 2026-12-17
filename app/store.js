@@ -18,6 +18,8 @@ const UI_KEYS = { focus: 'tf-v4-focus', view: 'tf-v4-view', mini: 'tf-v4-mini', 
 
 let doc = { data: null, autoCfg: {} }, rev = 0, logic = null;
 let inflight = false, dirty = false, retryT = null, pulling = false;
+let demo = false;
+let calDoc = null; // Outlook's events (GET /api/calendar): read by the server, never saved from here
 let agreed = {}; // the data as the server last had it: what this page has changed since is measured against it
 let resend = false;
 const UNSENT = 'tf-v4-log-unsent';
@@ -46,6 +48,10 @@ async function getState() {
   return r.json();
 }
 
+async function getCalendar() {
+  const r = await fetch('/api/calendar', { cache: 'no-store' }); if (!r.ok) throw new Error('GET /api/calendar: HTTP ' + r.status);
+  const c = await r.json(); return (calDoc = c.events ? c : null);
+}
 async function flush() {
   inflight = true; dirty = false; clearTimeout(retryT);
   const sent = doc.data;
@@ -58,7 +64,7 @@ async function flush() {
   inflight = false;
   if (r.status === 409) {
     dirty = false;
-    const more = ['projects', 'tasks', 'days', 'skips'].some(k => doc.data[k] !== agreed[k]); // something besides log entries
+    const more = ['projects', 'tasks', 'days', 'skips', 'cal'].some(k => doc.data[k] !== agreed[k]); // something besides log entries
     return pull(more ? 'Changed on another device · your last change was dropped' : null);
   }
   if (!r.ok) { dirty = true; badge('Save failed (HTTP ' + r.status + ') · retrying', true); retryT = setTimeout(flush, 5000); return; }
@@ -87,15 +93,17 @@ async function pull(note) {
 }
 
 // The parts of the state whose identity shows whether this page has changed them.
-const pick = st => ({ projects: st.projects, tasks: st.tasks, days: st.days, skips: st.skips });
+const pick = st => ({ projects: st.projects, tasks: st.tasks, days: st.days, skips: st.skips, cal: st.cal });
 
 export const store = {
   // Called once before the app mounts. Throws when the server cannot be reached, so the app never starts on sample
   // data and then saves that over the real list.
   async init() {
     const s = await getState();
+    await getCalendar().catch(() => {}); // the list works without it
     let unsent = null; try { unsent = s.data && JSON.parse(localStorage.getItem(UNSENT)); } catch (e) {}
     agreed = s.data ?? {}; resend = !!unsent;
+    demo = s.store === 'demo';
     doc = { data: unsent ? { ...s.data, log: applyDiff(s.data.log, unsent) } : s.data, autoCfg: s.autoCfg || {} }; rev = s.rev;
     if (s.store === 'demo') document.title += ' (demo)';
     try { for (const [k, key] of Object.entries(UI_KEYS)) if (s.ui?.[k] != null && localStorage.getItem(key) == null) localStorage.setItem(key, String(s.ui[k])); } catch (e) {}
@@ -108,11 +116,20 @@ export const store = {
     const es = new EventSource('/__events');
     es.addEventListener('reload', () => location.reload()); // a source file changed (dev server)
     es.addEventListener('state', e => { const m = JSON.parse(e.data); if (m.by !== CLIENT && m.rev !== rev) pull(); });
-    es.onopen = () => { if (opened) pull(); opened = true; }; // reconnected: announcements may have been missed
+    const cal = () => getCalendar().then(c => logic.setState({ calendar: c }), () => {});
+    es.addEventListener('calendar', cal);
+    es.onopen = () => { if (opened) { pull(); cal(); } opened = true; }; // reconnected: announcements may have been missed
     document.addEventListener('visibilitychange', () => { if (!document.hidden) pull(); }); // phones pause background tabs
   },
   // Tools and tests (tools/headless.mjs): start from this copy instead of fetching one.
-  use(d) { doc = { data: d?.data ?? null, autoCfg: d?.autoCfg || {} }; rev = d?.rev ?? 0; },
+  use(d) { calDoc = d?.calendar ?? null; doc = { data: d?.data ?? null, autoCfg: d?.autoCfg || {} }; rev = d?.rev ?? 0; },
+  isDemo: () => demo,
+  calendar: () => calDoc,
+  // Has the server read Outlook now. Resolves once it has; open pages hear of the new events by themselves.
+  async syncCalendar() {
+    const r = await fetch('/api/calendar/sync', { method: 'POST', headers: { 'X-Client': CLIENT } });
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'HTTP ' + r.status);
+  },
   data: () => doc.data,
   autoCfg: () => doc.autoCfg || {},
   save(data) { doc = { ...doc, data }; keepUnsent(); inflight ? (dirty = true) : flush(); },

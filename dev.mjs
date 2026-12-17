@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readCalendar, merge } from './tools/outlook-calendar.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 // --demo (npm run demo) is a second instance on port 5291 over data/demo, for trying changes without touching the
@@ -64,6 +65,31 @@ function writeState(obj) {
 }
 const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
 
+// Outlook's events, kept beside the list in calendar.json and never inside it, so that a sync cannot collide with a save
+// from a page. Read every half hour between 6:00 and 21:00 once someone has switched it on (data.cal.on).
+const CALENDAR = path.join(DATA, 'calendar.json'), EVERY = 30 * 60000;
+let calRun = null, calTried = 0, calError = null;
+const readCal = () => { try { return JSON.parse(fs.readFileSync(CALENDAR, 'utf8')); } catch (e) { return null; } };
+const dayFrom = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.toLocaleDateString('en-CA'); };
+function syncCalendar() {
+  return calRun ??= (async () => {
+    calTried = Date.now();
+    try {
+      const from = dayFrom(-14), to = dayFrom(56), old = readCal(), fresh = await readCalendar(from, to);
+      // An Outlook that has not loaded its calendar answers with nothing; that is not a cleared calendar.
+      if (!fresh.events.length && old?.events.some(e => e.day >= from)) throw new Error('Outlook returned an empty calendar');
+      const doc = merge(old, fresh, from, to, new Date().toISOString());
+      fs.mkdirSync(DATA, { recursive: true }); fs.writeFileSync(CALENDAR + '.tmp', JSON.stringify(doc)); fs.renameSync(CALENDAR + '.tmp', CALENDAR);
+      calError = null; console.log(`Outlook: ${fresh.events.length} events, ${from} to ${to}`);
+    } catch (e) { calError = e.message; console.log('Outlook: ' + e.message); throw e; } finally { calRun = null; announce('calendar', {}); }
+  })();
+}
+setInterval(() => {
+  const h = new Date().getHours(); if (calRun || h < 6 || h >= 21 || Date.now() - calTried < EVERY) return;
+  const at = Date.parse(readCal()?.at ?? 0); if (Date.now() - at < EVERY) return;
+  try { if (readState()?.data?.cal?.on) syncCalendar().catch(() => {}); } catch (e) {}
+}, 20000).unref();
+
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
 
@@ -72,6 +98,13 @@ const server = http.createServer((req, res) => {
     res.write(': connected\n\n');
     clients.add(res);
     req.on('close', () => clients.delete(res));
+    return;
+  }
+
+  if (url.pathname === '/api/calendar' && req.method === 'GET') return send(res, 200, { ...readCal(), error: calError, running: !!calRun });
+  if (url.pathname === '/api/calendar/sync' && req.method === 'POST') {
+    if (!req.headers['x-client']) return send(res, 403, { error: 'missing X-Client' }); // another website's page cannot send this header
+    syncCalendar().then(() => send(res, 200, { ok: true }), e => send(res, 502, { error: e.message }));
     return;
   }
 

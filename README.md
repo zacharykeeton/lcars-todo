@@ -30,6 +30,10 @@ Run `node tools/todo.mjs` with no arguments for every command.
 
 It takes running notes. Open it over the projects list to write next to the timeline, or from the view tabs to write next to the projects and drag entries onto them (on a phone, tap Log in the bottom bar). Start a line with `A` for an action or `Q` for a question (`Q @Dana who owns the key?` says who to ask); `I:` is an idea, `D` draws a divider with a label (`D Standup`), and anything else is a reference note. Actions and questions wait under "To file" until you put them in a project or tick them off, and ticking a question asks for its answer. You can add codes of your own.
 
+## Outlook calendar
+
+On Windows with classic Outlook installed, the Outlook panel can put your meetings on the timeline, pinned to their times. It only reads: nothing is sent to or changed in Outlook, and the events stay in `data/` on your PC. Meetings you already track as recurring tasks can be linked, so that the task follows the meeting when it moves or is canceled. Any event can have a title of your own here.
+
 ## How it is put together
 
 - `app/view.html` is the markup, as a template; `app/logic.js` and `app/logic/` compute every value it shows; `app/lib/` holds the pure date, scheduling and parsing helpers; `app/runtime.js` renders the template with React.

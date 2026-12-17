@@ -20,12 +20,13 @@ No build step and no npm dependencies (the package is ES modules, `"type": "modu
     | `weekspan.js` | week, work-week and span views |
     | `panels.js` | editor, finished tasks ("Done"), the "unscheduled" indicator |
     | `logbook.js` | the captain's log: writing entries, filing them, answers, own codes |
+    | `calendar.js` | Outlook's events on the day's list, their sheet and panel |
     | `view.js` | `renderVals()`: every value the template shows |
 
-- `app/lib/` holds pure functions with no `this`: `dates.js` (imported as `cal`: dates, recurrence, formatting), `dayplan.js` (a day's list arithmetic), `entry.js` (parsing typed task lines), `logbook.js` (log codes, where an entry stands, combining two devices' entries), `palette.js`.
+- `app/lib/` holds pure functions with no `this`: `dates.js` (imported as `cal`: dates, recurrence, formatting), `dayplan.js` (a day's list arithmetic), `entry.js` (parsing typed task lines), `logbook.js` (log codes, where an entry stands, combining two devices' entries), `calendar.js` (imported as `oc`: which event is which item), `palette.js`.
 - The template has no logic of its own: to change what is shown, change `renderVals()`; to change how it looks, change `view.html`.
 - `app/runtime.js` renders the template with React. `app/store.js` loads and saves the shared data. `app/settings.js` holds the options the design exposed as tweaks (palette, pixels per minute, snap…).
-- `dev.mjs` is the server. `tools/todo.mjs` is the task CLI (below). `tools/headless.mjs` runs the logic class in Node without a browser, for the CLI and the tests. `tools/import-export.mjs` loads an export from the design prototype.
+- `dev.mjs` is the server. `tools/todo.mjs` is the task CLI (below). `tools/headless.mjs` runs the logic class in Node without a browser, for the CLI and the tests. `tools/outlook-calendar.mjs` reads Outlook. `tools/import-export.mjs` loads an export from the design prototype.
 - `test/` has the tests (`node --test`): the pure modules, the logic class run headlessly, and a check that every name the template reads is provided.
 - `design/` (the original design-tool export the app was ported from) and `design_data/` (Zach's export from the prototype, real tasks, plus `IMPORT-GUIDE.md` describing the data) exist only on his machine; neither is in the repository.
 
@@ -39,12 +40,13 @@ No build step and no npm dependencies (the package is ES modules, `"type": "modu
 
 - **5190 is Zach's real list.** It runs in the emerald shell session `lcars-dev`. Don't start a second one, and test on demo, never on 5190.
 - Edits to `index.html`, `app/` or `vendor/` reload every open page by themselves. Restart a server only after changing `dev.mjs`.
+- The demo shows a red "Demo" tag at the top (`store.isDemo()`); he has mistaken one for the other before.
 - `data/`, `design_data/` and `design/` are never served and never committed. The repository is public (github.com/zacharykeeton/lcars-todo): no real task text in code, tests, comments or commit messages.
 - Reset the demo to a copy of the export: `node tools/import-export.mjs design_data/lcars-todo-export.json --demo --replace`.
 
 ## Data and sync
 
-- `state.json` is `{ rev, savedAt, data, autoCfg, ui }`. `data` is `{ projects, tasks, days, skips, hideDone, showDoneProj, autoDel }` in the prototype's own shape, plus `log` and `logCodes` for the captain's log (next section); `design_data/IMPORT-GUIDE.md` documents every field. Times are minutes since local midnight; a day's items are sequential, each placed by `gap` after the one before, or at `at` when `pin` is set (`layout()` in `logic.js`).
+- `state.json` is `{ rev, savedAt, data, autoCfg, ui }`. `data` is `{ projects, tasks, days, skips, hideDone, showDoneProj, autoDel }` in the prototype's own shape, plus `log` and `logCodes` for the captain's log and `cal` for the Outlook calendar (sections below); `design_data/IMPORT-GUIDE.md` documents every field. Times are minutes since local midnight; a day's items are sequential, each placed by `gap` after the one before, or at `at` when `pin` is set (`layout()` in `logic.js`).
 - A completed project (`done`, with `doneAt` for the day) leaves the timeline from that day on: `dayList()` drops its open items and repeats, and keeps what was ticked. Change it through `flipDone()`.
 - Nothing derived is stored. Recurring tasks appear on a day through `dayList()` unless that day has a stored item or a skip.
 - Every save sends the `rev` it was based on. A stale one gets HTTP 409 and the page takes the server's copy, dropping its own last change. Log entries are the exception: the page's own are added to the server's copy and sent again, and until the server has them they are also in `localStorage` (`tf-v4-log-unsent`). The server announces each save on `/__events`, so the other device follows without a reload. A `state.json` written on disk is announced too.
@@ -67,6 +69,18 @@ Running notes through the day. On desktop it opens on either side, never both: t
 - One filter chip is lit at a time; tapping the lit one switches it off, and the log then shows every day's entries (`logFilter()` is 'all').
 - A divider (`rule` in `BUILTIN`) is an entry like any other, drawn as a line across with its text in the middle. It marks off a meeting, so it has no filter chip and is never filed or dragged.
 - A question without an answer asks for one when ticked, from wherever it is ticked (`askAnswer()`).
+
+## Outlook calendar
+
+Meetings appear on the timeline by themselves, so that he can plan around them. Read only: nothing is ever written to Outlook. Switched on in the Outlook panel (rail, or More on a phone).
+
+- The server reads Outlook every 30 minutes from 6:00 to 21:00 while `cal.on` is set, and on "Sync now" (`POST /api/calendar/sync`): two weeks back, eight ahead. It drives classic Outlook unseen through PowerShell, which takes 5 to 35 seconds. The events go to `data/calendar.json`, not into `state.json`, so a sync never collides with a page's save; pages get them as `state.calendar`.
+- `data.cal` holds only what he decided: links, titles of his own, ticks, how to show something. The shape and the rules are at the top of `app/lib/calendar.js`.
+- `dayList()` is overridden in `app/logic/calendar.js` to add events. They carry `ev`; an event that is nobody's item has an id and a task starting `c-` and the project `cal`, which is not in `projects`. `dayplan.strip()` keeps those out of `days`, so always store a day through it.
+- Outlook owns the time of anything with `ev`: no dragging, pinning or moving.
+- An item linked to a repeating meeting appears only when that meeting does. Linked to a one-off (a hold put in by hand), it keeps its own rule and only takes the hold's time when they are within 90 minutes.
+- `names` holds titles of his own for events. They stay here: never write one to Outlook, the repository or a commit message.
+- An all-day "out of office" hides work routines but not meetings, which he may still have to move or decline. Tentative meetings are outlines (`faintEvents()`) and take no time.
 
 ## Template dialect (`app/view.html`)
 

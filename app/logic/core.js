@@ -7,7 +7,7 @@ import * as dayplan from '../lib/dayplan.js';
 import { PALS } from '../lib/palette.js';
 import * as logbook from '../lib/logbook.js';
 const React = window.React;
-const UNDO = ['projects', 'tasks', 'days', 'skips', 'log', 'logCodes']; // what an undo step restores
+const UNDO = ['projects', 'tasks', 'days', 'skips', 'log', 'logCodes', 'cal']; // what an undo step restores
 
 export class Core extends Logic {
   LO = dayplan.LO; ANCHOR = dayplan.ANCHOR; LEAD = 14;
@@ -46,15 +46,15 @@ export class Core extends Logic {
       { id: 'l0', day: T, min: 545, code: '', text: 'Standup moves to 9:30 in January' },
       { id: 'l1', day: T, min: 620, code: 'A', text: 'Send the rate sheet to finance' },
       { id: 'l2', day: T, min: 665, code: 'Q', text: 'Who owns the staging key?', who: 'Dana' }];
-    return { projects, tasks, days, skips: {}, hideDone: false, autoDel: 0, log, logCodes: [] };
+    return { projects, tasks, days, skips: {}, hideDone: false, autoDel: 0, log, logCodes: [], cal: {} };
   }
   load() {
-    try { const s = store.data(); if (s && Array.isArray(s.tasks)) { const T = cal.todayIso(); const days = Object.fromEntries(Object.entries(s.days ?? {}).map(([d, l]) => [d, dayplan.strip(l)])); const log = logbook.relink(s.log ?? [], { tasks: [], projects: [] }, { tasks: s.tasks, projects: s.projects ?? [] }); return { skips: {}, autoDel: 0, logCodes: [], ...s, log, days, projects: this.datedDone({ projects: s.projects ?? [], tasks: s.tasks, days }), tasks: s.tasks.map(t => t.done && !t.repeat && !t.doneAt ? { ...t, doneAt: T } : t) }; } } catch (e) {}
+    try { const s = store.data(); if (s && Array.isArray(s.tasks)) { const T = cal.todayIso(); const days = Object.fromEntries(Object.entries(s.days ?? {}).map(([d, l]) => [d, dayplan.strip(l)])); const log = logbook.relink(s.log ?? [], { tasks: [], projects: [] }, { tasks: s.tasks, projects: s.projects ?? [] }); return { skips: {}, autoDel: 0, logCodes: [], cal: {}, ...s, log, days, projects: this.datedDone({ projects: s.projects ?? [], tasks: s.tasks, days }), tasks: s.tasks.map(t => t.done && !t.repeat && !t.doneAt ? { ...t, doneAt: T } : t) }; } } catch (e) {}
     return this.seed();
   }
   persist() {
-    const { projects, tasks, days, skips, hideDone, showDoneProj, autoDel, log, logCodes } = this.state;
-    store.save({ projects, tasks, days, skips, hideDone, showDoneProj, autoDel, log, logCodes });
+    const { projects, tasks, days, skips, hideDone, showDoneProj, autoDel, log, logCodes, cal } = this.state;
+    store.save({ projects, tasks, days, skips, hideDone, showDoneProj, autoDel, log, logCodes, cal });
   }
   commit(patch) {
     const K = UNDO, st = this.state;
@@ -74,7 +74,7 @@ export class Core extends Logic {
     const st = this.state; to.push(Object.fromEntries(UNDO.map(k => [k, st[k]])));
     this.setState({ ...snap, drag: null, projDrag: null, edit: null, composer: null }, () => this.persist());
   }
-  state = { ...this.load(), day: cal.todayIso(), drag: null, now: new Date(), wide: typeof window === 'undefined' || window.innerWidth >= 760 || window.innerWidth < 600, phone: typeof window !== 'undefined' && window.innerWidth < 600, sheet: false, more: false, panel: (() => { try { return localStorage.getItem('tf-v4-panel') === 'log' ? 'log' : 'projects'; } catch (e) { return 'projects'; } })(), projW: (() => { try { return +localStorage.getItem('tf-v2-projw') || 320; } catch (e) { return 320; } })(), panelShut: (() => { try { return localStorage.getItem('tf-v4-panel-shut') === '1'; } catch (e) { return false; } })(), resizing: false, edit: null, composer: null, doneLog: false, auto: null, autoCfg: store.autoCfg() };
+  state = { ...this.load(), day: cal.todayIso(), drag: null, now: new Date(), wide: typeof window === 'undefined' || window.innerWidth >= 760 || window.innerWidth < 600, phone: typeof window !== 'undefined' && window.innerWidth < 600, sheet: false, more: false, panel: (() => { try { return localStorage.getItem('tf-v4-panel') === 'log' ? 'log' : 'projects'; } catch (e) { return 'projects'; } })(), projW: (() => { try { return +localStorage.getItem('tf-v2-projw') || 320; } catch (e) { return 320; } })(), panelShut: (() => { try { return localStorage.getItem('tf-v4-panel-shut') === '1'; } catch (e) { return false; } })(), resizing: false, edit: null, composer: null, doneLog: false, auto: null, autoCfg: store.autoCfg(), calendar: store.calendar() };
   componentDidMount() {
     this.syncPulse(); this.pinPrefAt();
     this._t = setInterval(() => this.setState({ now: new Date() }), 30000);
@@ -88,7 +88,7 @@ export class Core extends Logic {
     this._mq = window.matchMedia('(min-width: 760px)'); this._mql = () => this._rs(); this._mq.addEventListener?.('change', this._mql);
     if (window.ResizeObserver) { this._vro = new ResizeObserver(() => { { const w = window.innerWidth; if ((w >= 760 || w < 600) !== this.state.wide || (w < 600) !== !!this.state.phone) this._rs(); } }); this._vro.observe(document.documentElement); }
     this._kd = e => {
-      if (e.key === 'Escape') { this.closeEntry(); return this.setState({ edit: null, composer: null, doneLog: false, auto: null, logFile: null, logCodesOn: false, logPick: false, answer: null }); }
+      if (e.key === 'Escape') { this.closeEntry(); this.closeEvent(); return this.setState({ calPanel: false, edit: null, composer: null, doneLog: false, auto: null, logFile: null, logCodesOn: false, logPick: false, answer: null }); }
       const k = e.key.toLowerCase();
       if (!(e.ctrlKey || e.metaKey) || (k !== 'z' && k !== 'y')) return;
       const tg = e.target; if (tg && (/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName) || tg.isContentEditable)) return;

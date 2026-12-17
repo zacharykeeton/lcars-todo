@@ -1,4 +1,5 @@
 // renderVals(): every value app/view.html shows, for the day view and the page around it.
+import { store } from '../store.js';
 import * as cal from '../lib/dates.js';
 import * as dayplan from '../lib/dayplan.js';
 import * as entry from '../lib/entry.js';
@@ -6,7 +7,7 @@ import * as entry from '../lib/entry.js';
 export const View = Base => class View extends Base {
   renderVals() {
     const st = this.state, { drag: d, now, projects, wide, day: D, hideDone } = st, tasks = st.tasks.filter(t => !t.block), ppm = this.ppm, lo = this.LO, T = cal.todayIso();
-    const pName = Object.fromEntries(projects.map(p => [p.id, p.name])), marks = this.logMarks();
+    const pName = { ...Object.fromEntries(projects.map(p => [p.id, p.name])), cal: 'Outlook' }, marks = this.logMarks();
     const fid = st.focus && projects.some(p => p.id === st.focus) ? st.focus : null;
     const orig = d ? d.orig : this.dayList(D);
     let items = orig, dragTop = null, extra = null;
@@ -51,6 +52,7 @@ export const View = Base => class View extends Base {
         pinHoverBorder: it.pin ? 'transparent' : it.done ? c.bg : '#000000',
         pinTitle: it.pin ? 'Pinned — stays put when others move. Click to unpin' : 'Pin to this time',
         togglePin: e => { e.stopPropagation(); this.togglePin(it.id); },
+        pinLabel: it.ev ? 'Outlook' : 'Pin',
         hasSkip: !!it.repeat && !it.done && !isD, skipTitle: this.skipLabel(D), skipColor: hov ? '#000000' : 'transparent',
         enter: () => { if (!this.state.drag && this.state.hov !== it.id) this.setState({ hov: it.id }); },
         leave: () => { if (this.state.hov === it.id) this.setState({ hov: null }); }, skip: e => { e.stopPropagation(); this.skipDay(it.task); },
@@ -59,14 +61,17 @@ export const View = Base => class View extends Base {
         onGrip: e => this.startDrag(e, it.id, 'reorder', it.pin),
         onResize: e => this.startDrag(e, it.id, 'resize'),
         toggle: e => { e.stopPropagation(); this.doneFx(e.currentTarget.parentElement, !it.done); this.toggleDone(it.id); },
+        ...(it.ev ? { _ev: true, pinTitle: 'Outlook sets this time', togglePin: e => { e.stopPropagation(); this.openEvent(it.ev); }, onResize: e => this.startDrag(e, it.id, 'reorder', true), grab: 'transparent' } : {}),
       };
     };
-    const blocks = [];
+    const blocks = [], meets = D >= T ? items.map((it, i) => ({ it, s: starts[i] })).filter(x => x.it.ev) : [];
     items.forEach((it, i) => {
       const isD = i === dIdx; if (hideDone && it.done && !isD) return;
       const b = mk(it, starts[i], isD, followers > 0 && i > dIdx && i < stopIdx, isD && dragTop != null ? dragTop : Y(starts[i]) + 1);
       if (it.block) { const pt = tasks.filter(t => t.project === it.project && !t.repeat), nd = pt.filter(t => t.done && t.doneAt === D).length, nl = pt.filter(t => !t.done).length;
         Object.assign(b, { checkDisplay: 'none', hasSkip: false, lw: '10px', lc: '#000000', pl: '12px', meta: `${cal.fmt(starts[i])}–${cal.fmt(starts[i] + it.dur)} · ${cal.dur(it.dur)} · Project block · ${nd} done · ${nl} left`, toggle: e => e.stopPropagation() }); }
+      // One of your own tasks in the way of a meeting: say so, it is yours to move.
+      const hit = !it.ev && !it.done && !isD && meets.find(x => x.s < starts[i] + it.dur && starts[i] < x.s + x.it.dur); if (hit) Object.assign(b, { _hit: `Overlaps ${hit.it.title}`, lw: '6px', pl: '11px', lc: '#CC4444', meta: `Overlaps ${hit.it.title} · ${b.meta}` });
       if (missI.has(it.id) && !isD) { const c = this.pc(it.project); Object.assign(b, { bg: '#000000', border: '#CC4444', lc: '#CC4444', lw: '6px', pl: '11px', titleColor: c.bg, metaColor: '#CC4444', checkBg: '#000000', checkBorder: '#CC4444', checkHover: '#CC4444', pinColor: it.pin ? '#CC4444' : 'transparent', pinBg: 'transparent', meta: `Missed · reschedule · ${b.meta}` }); }
       if (fid && it.project !== fid && !isD && st.peek !== it.id) { const c = this.pc(it.project); Object.assign(b, { bg: '#15151F', border: '#2E2E44', lc: '#2E2E44', lw: '1px', pl: '10px', checkDisplay: 'none', titleColor: '#7777AA', metaColor: '#7777AA', deco: 'none', hasSkip: false, grab: 'transparent', cursor: 'pointer', opacity: it.done ? .5 : 1,
         pinDisplay: it.pin ? 'flex' : 'none', pinBg: c.bg, pinColor: '#000000', pinBorder: 'transparent', pinHoverBorder: 'transparent', pinTitle: 'Pinned', togglePin: e => e.stopPropagation(),
@@ -74,10 +79,11 @@ export const View = Base => class View extends Base {
       else if (fid && st.peek === it.id) { const lv = b.leave; b.leave = () => { lv(); if (!this.state.drag && this.state.peek === it.id) this.setState({ peek: null }); }; }
       blocks.push(b);
     });
+    this.faintEvents(D).forEach(e => blocks.push({ ...mk({ id: 'f-' + e.id, title: this.evTitle(e), dur: e.dur, project: 'cal', ev: e.id, pin: true }, e.start, false, false, Y(e.start) + 1, `${cal.fmt(e.start)}–${cal.fmt(e.start + e.dur)} · Outlook`), z: 0, bg: '#000000', border: '#555577', lc: '#555577', titleColor: '#9999CC', metaColor: '#7777AA', checkDisplay: 'none', pinDisplay: 'none', cursor: 'pointer', onShift: ev => this.tapEvent(ev, e.id), onResize: ev => this.tapEvent(ev, e.id), enter: () => {}, leave: () => {} }));
     {
       const bs = blocks.filter(b => !b._d).sort((a, b) => a._s - b._s || a._e - b._e);
       let grp = [], lanes = [], gEnd = -1;
-      const flush = () => { const n = lanes.length; if (n > 1) grp.forEach(b => { b.left = `calc(${b._lane * 100 / n}% + ${b._lane ? 2 : 0}px)`; b.width = `calc(${100 / n}% - ${n > 1 ? 2 : 0}px)`; const tw = this.tlRef.current?.offsetWidth; if (tw) { const w = tw / n - 2; b.pr = sizing(b.h, w).pr; const base = 16 + 18 + 16 + 35 + parseInt(b.pr); if (b.hasSkip && base + 42 > w) b.hasSkip = false; if (base > w) b.pinDisplay = 'none'; } }); grp = []; lanes = []; };
+      const flush = () => { const n = lanes.length; if (n > 1) grp.forEach(b => { b.left = `calc(${b._lane * 100 / n}% + ${b._lane ? 2 : 0}px)`; b.width = `calc(${100 / n}% - ${n > 1 ? 2 : 0}px)`; const tw = this.tlRef.current?.offsetWidth; if (tw) { const w = tw / n - 2; b.pr = sizing(b.h, w).pr; const base = 16 + 18 + 16 + 35 + parseInt(b.pr); if (b.hasSkip && base + 42 > w) b.hasSkip = false; if (base > w || ((b._ev || b._hit) && w < 300)) b.pinDisplay = 'none'; if (b._hit) { b.meta = w < 300 ? '' : b._hit; if (w < 420) b.hasSkip = false; } } }); grp = []; lanes = []; };
       bs.forEach(b => {
         if (b._s >= gEnd) { flush(); gEnd = -1; }
         let k = lanes.findIndex(e => e <= b._s); if (k < 0) { k = lanes.length; lanes.push(0); }
@@ -313,7 +319,7 @@ export const View = Base => class View extends Base {
         this.commit({ tasks: [...this.state.tasks, t], days: { ...this.state.days, [D]: dayplan.strip(list) }, composer: null });
       },
       hasEdit: !!ed, ed: ed ?? {}, edW: wide && !st.phone ? '380px' : '100%',
-      ...this.logVals(pName), ...this.logbookVals(sched, pName),
+      ...this.logVals(pName), ...this.logbookVals(sched, pName), ...this.calVals(), isDemo: store.isDemo(),
       closeEdit: () => this.setState({ edit: null }),
     };
   }

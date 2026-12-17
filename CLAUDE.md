@@ -45,6 +45,7 @@ No build step and no npm dependencies (the package is ES modules, `"type": "modu
 ## Data and sync
 
 - `state.json` is `{ rev, savedAt, data, autoCfg, ui }`. `data` is `{ projects, tasks, days, skips, hideDone, showDoneProj, autoDel }` in the prototype's own shape, plus `log` and `logCodes` for the captain's log (next section); `design_data/IMPORT-GUIDE.md` documents every field. Times are minutes since local midnight; a day's items are sequential, each placed by `gap` after the one before, or at `at` when `pin` is set (`layout()` in `logic.js`).
+- A completed project (`done`, with `doneAt` for the day) leaves the timeline from that day on: `dayList()` drops its open items and repeats, and keeps what was ticked. Change it through `flipDone()`.
 - Nothing derived is stored. Recurring tasks appear on a day through `dayList()` unless that day has a stored item or a skip.
 - Every save sends the `rev` it was based on. A stale one gets HTTP 409 and the page takes the server's copy, dropping its own last change. Log entries are the exception: the page's own are added to the server's copy and sent again, and until the server has them they are also in `localStorage` (`tf-v4-log-unsent`). The server announces each save on `/__events`, so the other device follows without a reload. A `state.json` written on disk is announced too.
 - A new top-level field of `data` must be added to `persist()` in `core.js`, or the next save drops it; add it to `UNDO` there too if undo should restore it.
@@ -55,7 +56,7 @@ No build step and no npm dependencies (the package is ES modules, `"type": "modu
 
 ## Captain's log
 
-Running notes through the day. On desktop it opens on either side, never both: the Log button over the projects list puts it there, next to the timeline (`state.panel`, per device); the one in the view tabs puts it in the timeline's place, next to the projects (`state.view === 'log'`, which is also how a phone shows it). The left panel also folds away (`panelShut`, per device; `panelFolded` says whether it applies); the rail's empty stretch then holds the buttons that open it. Ask `logSide` ('left', 'right' or null), not `view` or `panel`. The markup exists once, as `<sc-def name="log">` at the top of `view.html`. A code at the front says what a line is: `A` action, `Q` question, `I` idea; no code is a plain reference note.
+Running notes through the day. On desktop it opens on either side, never both: the Log button over the projects list puts it there, next to the timeline (`state.panel`, per device); the one in the view tabs puts it in the timeline's place, next to the projects (`state.view === 'log'`, which is also how a phone shows it). The left panel also folds away (`panelShut`, per device; `panelFolded` says whether it applies); the rail's empty stretch then holds the buttons that open it. Ask `logSide` ('left', 'right' or null), not `view` or `panel`. The markup exists once, as `<sc-def name="log">` at the top of `view.html`. A code at the front says what a line is: `A` action, `Q` question, `I` idea, `D` divider; no code is a plain reference note.
 
 - An entry is `{ id, day, min, code, text, pre?, who?, answer?, done?, doneAt?, task?, project?, asProj? }`, described at the top of `app/lib/logbook.js`. Filing one makes an ordinary task and stores its id in `task`, or makes the entry a project itself (`asProj`).
 - Whether a filed entry is done is read from its task (`standing()`), never copied. `commit()` calls `relink()`, so deleting an unfinished task puts its entry back under "To file".
@@ -63,6 +64,8 @@ Running notes through the day. On desktop it opens on either side, never both: t
 - `I` needs punctuation ("I: …") or the word "Idea", because "I think" starts ordinary notes. A bare `A` counts, so "A good meeting" is misread; `pre` keeps the cut-off "A " so that changing the entry to a note restores it.
 - Next to the timeline the log follows it to past days only (`logDay()`), and logging a note does not move the timeline off a coming day.
 - An entry is dragged as the task it would become (`startLogDrag()`, `drag.entry`), through `drag.js`. Dropped on a project it is filed at that place; dropped on a day or time it opens the file sheet with that filled in (`dropEntry()`).
+- One filter chip is lit at a time; tapping the lit one switches it off, and the log then shows every day's entries (`logFilter()` is 'all').
+- A divider (`rule` in `BUILTIN`) is an entry like any other, drawn as a line across with its text in the middle. It marks off a meeting, so it has no filter chip and is never filed or dragged.
 - A question without an answer asks for one when ticked, from wherever it is ticked (`askAnswer()`).
 
 ## Template dialect (`app/view.html`)

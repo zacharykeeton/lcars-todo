@@ -13,6 +13,12 @@ test('parseLog: a code at the front, however it is typed', () => {
   assert.deepEqual(code('Morgan: the budget moved'), ['M', 'the budget moved']);
 });
 
+test('parseLog: D is a divider, typed or dictated', () => {
+  for (const s of ['D Standup', 'd Standup', 'D: Standup', 'D - Standup', 'Divider Standup', 'divider: Standup']) assert.deepEqual(code(s), ['D', 'Standup'], s);
+  for (const s of ['D', 'D-day plan', 'Done with the budget', 'Dividers are useful']) assert.deepEqual(code(s), ['', s], s);
+  assert.equal(lb.standing({ code: 'D' }, { tasks: [], projects: [] }), 'note');
+});
+
 test('parseLog: everything else is a plain note', () => {
   for (const s of ['Standup moved to 9:30', 'About the budget', 'Quarterly numbers are in', 'Q3 numbers are in', 'A', 'Action items from the standup', 'Question is whether we ship', 'Morgan said yes', 'A.M. slot is free']) assert.deepEqual(code(s), ['', s], s);
   assert.deepEqual(code('M the budget moved', []), ['', 'M the budget moved']); // not a code until it is added

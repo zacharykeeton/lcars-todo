@@ -142,7 +142,7 @@ export const Logbook = Base => class Logbook extends Base {
 
   // ---- what the screen shows
   // A filter holds for the day it was picked on: tapping another day shows that day's log again. Next to the timeline it
-  // stays until changed, so you can move through the days while filing.
+  // stays until changed, so you can move through the days while filing. 'all' is every entry of every day, with no chip lit.
   logFilter() { const f = this.state.logF; return f && (this.logSide === 'left' || f.day === this.state.day) ? f.f : 'day'; }
   // Closing an open entry keeps what was typed in it.
   closeEntry() {
@@ -166,29 +166,31 @@ export const Logbook = Base => class Logbook extends Base {
     if (!on) return base;
     const f = this.logFilter(), q = (st.logQ ?? '').trim().toLowerCase(), c = codes.find(x => x.code === f), seeDone = !!st.logDone;
     const hit = x => [x.e.text, x.e.who, x.e.answer, pName[x.e.project]].some(s => (s ?? '').toLowerCase().includes(q));
-    let rows = q ? all.filter(hit) : f === 'day' ? all.filter(x => x.e.day === D) : f === 'file' ? all.filter(x => x.s === 'open') : f === 'note' ? all.filter(x => !x.e.code) : all.filter(x => x.e.code === f);
+    let rows = q ? all.filter(hit) : f === 'all' ? all : f === 'day' ? all.filter(x => x.e.day === D) : f === 'file' ? all.filter(x => x.s === 'open') : f === 'note' ? all.filter(x => !x.e.code) : all.filter(x => x.e.code === f);
     const finished = !q && c?.todo ? rows.filter(x => x.s === 'done').length : 0;
     if (finished && !seeDone) rows = rows.filter(x => x.s !== 'done');
     const names = !q && f === 'Q' ? Object.entries(rows.reduce((m, x) => (x.e.who && x.s !== 'done' && (m[x.e.who] = (m[x.e.who] || 0) + 1), m), {})).sort((a, b) => a[0].localeCompare(b[0])) : [];
     const who = names.some(([n]) => n === st.logWho) ? st.logWho : null;
     if (who) rows = rows.filter(x => x.e.who === who);
     const chip = (label, sel, color, go) => ({ label, bg: sel ? color : '#111111', color: sel ? '#000000' : color, border: sel ? color : '#555577', go });
-    const pick = v => () => this.setState({ logF: { f: v, day: st.day }, logQ: null, logWho: null, logDone: false });
+    // Tapping the lit chip switches it off, which shows everything.
+    const pick = v => () => this.setState({ logF: { f: f === v && !q ? 'all' : v, day: st.day }, logQ: null, logWho: null, logDone: false });
     const count = k => all.filter(x => x.e.code === k && open(x)).length;
     const days = []; rows.forEach(x => { let g = days[days.length - 1]; if (!g || g.day !== x.e.day) days.push(g = { day: x.e.day, list: [] }); g.list.push(x); });
     const ed = st.logEdit, setEd = p => this.setState({ logEdit: { ...this.state.logEdit, ...p } });
     const keys = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); this.closeEntry(); } };
     const row = ({ e, c, s }) => {
-      const t = e.task && st.tasks.find(x => x.id === e.task), up = t && (sched[t.id]?.find(x => x.date >= T) ?? sched[t.id]?.at(-1)), pc = e.project && pName[e.project] != null ? this.pc(e.project) : null, done = s === 'done', sel = ed?.id === e.id;
+      const t = e.task && st.tasks.find(x => x.id === e.task), up = t && (sched[t.id]?.find(x => x.date >= T) ?? sched[t.id]?.at(-1)), pc = e.project && pName[e.project] != null ? this.pc(e.project) : null, done = s === 'done', sel = ed?.id === e.id, rule = !!c.rule && !e.task && !e.asProj, drag = !ph && !sel && !done && !e.asProj && !rule;
       return {
+        rule, plain: !rule, ruleC: c.color,
         id: e.id, time: cal.fmt(e.min), code: e.code, codeBg: c.color, codeTip: c.name, text: e.text, textColor: done ? '#9999CC' : '#FFFFFF', bg: sel ? '#16162A' : 'transparent',
         who: e.who ? `Ask ${e.who}` : '', hasWho: !!e.who && e.code === 'Q', answer: e.answer ?? '', hasAnswer: !!e.answer,
         hasTick: c.todo && !e.asProj, tickBg: done ? c.color : 'transparent', tickC: c.color, tickTip: done ? 'Mark not done' : e.code === 'Q' ? 'Mark answered' : 'Mark done', tick: () => this.toggleLog(e.id),
-        canFile: s === 'open', canFileIn: !e.task && !e.asProj, file: () => { this.closeEntry(); this.openFile(e.id); },
+        canFile: s === 'open', canFileIn: !e.task && !e.asProj && !rule, file: () => { this.closeEntry(); this.openFile(e.id); },
         hasProj: !!pc, projBg: pc?.bg ?? '#9999CC', projLabel: e.asProj && pName[e.project]?.toLowerCase() === e.text.toLowerCase() ? 'Project' : (pName[e.project] ?? '') + (e.asProj ? ' · project' : up && !done ? ` · ${cal.short(up.date)} ${cal.fmt(up.start)}` : ''), projTip: t ? 'Open the task' : 'Filed here',
         openTask: () => t && this.setState({ edit: { task: t.id } }),
         open: () => { if (Date.now() - (this._logDragged || 0) < 300) return; if (sel) return this.closeEntry(); this.closeEntry(); const x = this.state.log.find(y => y.id === e.id) ?? e; this.setState({ logEdit: { id: x.id, text: x.text, who: x.who ?? '', answer: x.answer ?? '', del: false } }); },
-        onDrag: !ph && !sel && !done && !e.asProj ? ev => this.startLogDrag(ev, e.id) : undefined, dragCursor: !ph && !sel && !done && !e.asProj ? 'grab' : 'default', dragTip: !ph && !sel && !done && !e.asProj ? (t ? 'Drag onto another project to move it' : 'Drag onto a project to file it') : undefined,
+        onDrag: drag ? ev => this.startLogDrag(ev, e.id) : undefined, dragCursor: drag ? 'grab' : 'default', dragTip: drag ? (t ? 'Drag onto another project to move it' : 'Drag onto a project to file it') : undefined,
         sel, isQ: e.code === 'Q',
         ...(sel ? {
           edText: ed.text, onText: ev => setEd({ text: ev.target.value }), edWho: ed.who, onWho: ev => setEd({ who: ev.target.value }), edAnswer: ed.answer, onAnswer: ev => setEd({ answer: ev.target.value }), keys,
@@ -199,21 +201,21 @@ export const Logbook = Base => class Logbook extends Base {
     };
     const draft = st.logDraft ?? '', force = st.logForce ?? null, lines = lb.parseLines(draft, own).map(e => (force == null ? e : lb.recode(e, force))), one = lines.length < 2 ? lb.codeOf(lines[0]?.code ?? force ?? '', own) : null;
     const setDraft = v => { this.setState({ logDraft: v, ...(v.trim() ? {} : { logForce: null }) }); try { v ? localStorage.setItem(DRAFT, v) : localStorage.removeItem(DRAFT); } catch (e) {} };
-    const send = () => { if (!lines.length) return; this.addLog(draft, force); setDraft(''); this.setState({ logForce: null, logPick: false, ...(D === T ? {} : { day: T }), logF: null, logQ: null }); this.logInputRef.current?.focus({ preventScroll: true }); };
+    const send = () => { if (!lines.length) return; this.addLog(draft, force); setDraft(''); this.setState({ logForce: null, logPick: false, ...(D === T ? {} : { day: T }), logF: f === 'all' ? { f, day: D === T ? st.day : T } : null, logQ: null }); this.logInputRef.current?.focus({ preventScroll: true }); };
     return {
       ...base, logListRef: this.logListRef, logInputRef: this.logInputRef,
       logChipWrap: ph ? 'nowrap' : 'wrap', logChips: [chip(side === 'right' ? 'Day' : D === T ? 'Today' : cal.short(D), f === 'day' && !q, '#FF9900', pick('day')), chip(nFile ? `To file · ${nFile}` : 'To file', f === 'file' && !q, '#FF9966', pick('file')),
-        ...codes.map(k => { const n = k.todo ? count(k.code) : 0; return chip(k.plural + (n ? ` · ${n}` : ''), f === k.code && !q, k.color, pick(k.code)); }),
+        ...codes.filter(k => !k.rule).map(k => { const n = k.todo ? count(k.code) : 0; return chip(k.plural + (n ? ` · ${n}` : ''), f === k.code && !q, k.color, pick(k.code)); }),
         chip('Notes', f === 'note' && !q, lb.NOTE.color, pick('note')),
         chip('Find', st.logQ != null, '#CC99CC', () => this.setState({ logQ: st.logQ == null ? '' : null })), chip('Codes', false, '#9999CC', () => this.setState({ logCodesOn: true }))],
       logFindOn: st.logQ != null, logQ: st.logQ ?? '', setLogQ: e => this.setState({ logQ: e.target.value }), logChipH: ph ? 34 : 26,
       hasWhoChips: names.length > 0, whoChips: [chip('Anyone', !who, '#99CCFF', () => this.setState({ logWho: null })), ...names.map(([n, k]) => chip(`${n} · ${k}`, who === n, '#99CCFF', () => this.setState({ logWho: n })))],
       logDays: days.map(g => ({ head: f !== 'day' || !!q, label: cal.short(g.day), go: () => this.setState({ day: g.day, logF: null, logQ: null }), rows: g.list.map(row) })),
-      logEmpty: !rows.length, logEmptyText: q ? `Nothing in the log matches “${st.logQ.trim()}”.` : f === 'file' ? 'Everything is filed.' : f !== 'day' ? 'Nothing here.' : D === T ? 'Nothing logged yet today. Start a line with A for an action or Q for a question; anything else is a note.' : `Nothing was logged on ${cal.short(D)}.`,
+      logEmpty: !rows.length, logEmptyText: q ? `Nothing in the log matches “${st.logQ.trim()}”.` : f === 'file' ? 'Everything is filed.' : f === 'all' ? 'Nothing logged yet.' : f !== 'day' ? 'Nothing here.' : D === T ? 'Nothing logged yet today. Start a line with A for an action, Q for a question or D for a divider (“D Standup”); anything else is a note.' : `Nothing was logged on ${cal.short(D)}.`,
       hasLogDone: finished > 0, logDoneLabel: seeDone ? 'Hide finished' : `Show ${finished} finished`, toggleLogDone: () => this.setState({ logDone: !seeDone }),
       logRowMin: ph ? 44 : 34, logTouch: ph ? 'auto' : 'pan-y', logSelect: ph ? 'auto' : 'none', logBtnH: ph ? 34 : 26,
       logDraft: draft, setLogDraft: e => setDraft(e.target.value), logKey: e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent?.isComposing) { e.preventDefault(); send(); } }, sendLog: send,
-      logCapLabel: one ? one.name : `${lines.length} entries`, logCapBg: one ? one.color : '#FF9966', logSendOp: lines.length ? 1 : .5, logPlaceholder: D !== T ? 'Adds to today’s log' : 'A action · Q question',
+      logCapLabel: one ? one.name : `${lines.length} entries`, logCapBg: one ? one.color : '#FF9966', logSendOp: lines.length ? 1 : .5, logPlaceholder: D !== T ? 'Adds to today’s log' : ph ? 'A action · Q question' : 'A action · Q question · D divider',
       logPickOn: !!st.logPick, toggleLogPick: () => this.setState({ logPick: !st.logPick }),
       logPicks: [...codes, lb.NOTE].map(k => chip(k.name, one?.code === k.code, k.color, () => { this.setState({ logForce: k.code, logPick: false }); this.logInputRef.current?.focus(); })),
     };

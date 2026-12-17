@@ -49,7 +49,7 @@ export class Core extends Logic {
     return { projects, tasks, days, skips: {}, hideDone: false, autoDel: 0, log, logCodes: [] };
   }
   load() {
-    try { const s = store.data(); if (s && Array.isArray(s.tasks)) { const T = cal.todayIso(); const days = Object.fromEntries(Object.entries(s.days ?? {}).map(([d, l]) => [d, dayplan.strip(l)])); const log = logbook.relink(s.log ?? [], { tasks: [], projects: [] }, { tasks: s.tasks, projects: s.projects ?? [] }); return { skips: {}, autoDel: 0, logCodes: [], ...s, log, days, tasks: s.tasks.map(t => t.done && !t.repeat && !t.doneAt ? { ...t, doneAt: T } : t) }; } } catch (e) {}
+    try { const s = store.data(); if (s && Array.isArray(s.tasks)) { const T = cal.todayIso(); const days = Object.fromEntries(Object.entries(s.days ?? {}).map(([d, l]) => [d, dayplan.strip(l)])); const log = logbook.relink(s.log ?? [], { tasks: [], projects: [] }, { tasks: s.tasks, projects: s.projects ?? [] }); return { skips: {}, autoDel: 0, logCodes: [], ...s, log, days, projects: this.datedDone({ projects: s.projects ?? [], tasks: s.tasks, days }), tasks: s.tasks.map(t => t.done && !t.repeat && !t.doneAt ? { ...t, doneAt: T } : t) }; } } catch (e) {}
     return this.seed();
   }
   persist() {

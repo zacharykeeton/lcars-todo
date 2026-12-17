@@ -189,3 +189,26 @@ test('auto-schedule: an unfinished task from a past day counts as missed and is 
   logic.applyAuto(plan);
   assert.equal(logic.state.days['2026-12-10'].some(i => i.task === 'old'), false); // moved, not copied
 });
+
+test('completing a project takes its open items off the timeline from that day, and reopening brings them back', async () => {
+  const { logic, saved } = await headless(doc({ days: { '2026-12-10': [{ id: 'o1', task: 'spec', gap: 60, done: false }], [MON]: [{ id: 'm1', task: 'one', gap: 60, done: false }, { id: 'm2', task: 'plants', gap: 15, done: false }] } }));
+  const ids = D => logic.dayList(D).map(i => i.id), flip = () => logic.renderVals().projects.find(p => p.id === 'work').toggleDone();
+  logic.setState({ showDoneProj: true });
+  const before = ids(FRI); assert.ok(before.includes('v-standup-' + FRI) && before.includes('i1'));
+  logic.toggleDone('i2'); // Triage mail was finished today, so it stays
+  flip(); assert.equal(saved().data.projects[0].doneAt, FRI);
+  assert.deepEqual(starts(logic, FRI), [['i2', 630], ['i3', 660]]); // what is left keeps its time
+  assert.deepEqual(starts(logic, MON), [['m2', 540]]); assert.deepEqual(ids(TUE), []);
+  assert.deepEqual(ids('2026-12-10').includes('o1'), true); // an earlier day keeps its history
+  flip(); assert.equal('doneAt' in saved().data.projects[0], false);
+  assert.ok(ids(FRI).includes('i1') && ids(MON).includes('m1') && ids(TUE).includes('v-standup-' + TUE));
+});
+
+test('a project completed before the day was noted counts from the day after its last tick', async () => {
+  const d = doc({ days: { '2026-12-08': [{ id: 'a', task: 'standup', gap: 0, done: true }], '2026-12-09': [{ id: 'b', task: 'standup', gap: 0, done: false }] } });
+  d.data.projects[0].done = true; d.data.projects[1].done = true;
+  const { logic, saved } = await headless(d);
+  assert.deepEqual(logic.state.projects.map(p => p.doneAt), ['2026-12-09', FRI]); // never ticked: from today
+  assert.deepEqual([logic.dayList('2026-12-08').length, logic.dayList('2026-12-09').length, logic.dayList(FRI).length], [1, 0, 0]);
+  assert.equal(saved(), null);
+});

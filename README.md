@@ -28,7 +28,7 @@ Run `node tools/todo.mjs` with no arguments for every command.
 
 ## Captain's log
 
-It takes running notes. Open it over the projects list to write next to the timeline, or from the view tabs to write next to the projects and drag entries onto them (on a phone, tap Log in the bottom bar). Start a line with `A` for an action or `Q` for a question (`Q @Dana who owns the key?` says who to ask); `I:` is an idea, and anything else is a reference note. Actions and questions wait under "To file" until you put them in a project or tick them off, and ticking a question asks for its answer. You can add codes of your own.
+It takes running notes. Open it over the projects list to write next to the timeline, or from the view tabs to write next to the projects and drag entries onto them (on a phone, tap Log in the bottom bar). Start a line with `A` for an action or `Q` for a question (`Q @Dana who owns the key?` says who to ask); `I:` is an idea, `D` draws a divider with a label (`D Standup`), and anything else is a reference note. Actions and questions wait under "To file" until you put them in a project or tick them off, and ticking a question asks for its answer. You can add codes of your own.
 
 ## How it is put together
 

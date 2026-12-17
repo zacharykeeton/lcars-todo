@@ -25,6 +25,29 @@ test('a list saved before the log existed opens with an empty one, and the log i
   logic.history(-1); assert.deepEqual(logic.state.log, []);
 });
 
+test('a divider sits among the day\'s entries, and is neither filed, filtered by nor dragged', async () => {
+  const { logic } = await headless(doc());
+  logic.addLog('D Standup\nA send the sheet\nBuild is green'); logic.setState({ view: 'log' });
+  const rows = () => logic.renderVals().logDays.flatMap(g => g.rows);
+  assert.deepEqual(rows().map(r => [r.text, r.rule, r.plain]), [['Standup', true, false], ['send the sheet', false, true], ['Build is green', false, true]]);
+  assert.deepEqual([rows()[0].onDrag, rows()[0].canFile, rows()[0].canFileIn], [undefined, false, false]);
+  assert.ok(!logic.renderVals().logChips.some(c => /Divider/.test(c.label)));
+  rows()[0].open(); rows()[0].codes.find(c => c.label === 'Note').go(); // back to a plain note, as it was typed
+  assert.deepEqual([at(logic, 0).code, at(logic, 0).text], ['', 'D Standup']);
+});
+
+test('switching off the lit chip shows every day, and logging a note keeps it that way', async () => {
+  const d = doc(); d.data.log = [{ id: 'old', day: '2026-12-09', min: 600, code: '', text: 'Earlier note' }];
+  const { logic } = await headless(d); logic.addLog('Q who owns the key?'); logic.setState({ view: 'log' });
+  const texts = () => logic.renderVals().logDays.map(g => [g.head, ...g.rows.map(r => r.text)]), tap = k => logic.renderVals().logChips[k].go(), lit = () => logic.renderVals().logChips.filter(c => c.color === '#000000').length;
+  assert.deepEqual(texts(), [[false, 'who owns the key?']]); assert.equal(lit(), 1);
+  tap(0); assert.deepEqual(texts(), [[true, 'Earlier note'], [true, 'who owns the key?']]); assert.equal(lit(), 0);
+  logic.setState({ logDraft: 'One more' }); logic.renderVals().sendLog();
+  assert.deepEqual(texts().at(-1), [true, 'who owns the key?', 'One more']); assert.equal(texts().length, 2);
+  tap(0); assert.equal(texts().length, 1); // on again: only the day
+  tap(1); assert.deepEqual(texts(), [[true, 'who owns the key?']]); tap(1); assert.equal(texts().length, 2); // any chip
+});
+
 test('filing to the backlog, and to a day in a free slot inside the project\'s hours', async () => {
   const { logic } = await headless(doc());
   const [a, b, c] = logic.addLog('A send the sheet\nA fix the lamp\nA call Sam 1h tomorrow 14:30');

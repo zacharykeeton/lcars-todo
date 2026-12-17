@@ -9,11 +9,14 @@ export const Schedule = Base => class Schedule extends Base {
     const tm = Object.fromEntries(st.tasks.map(t => [t.id, t]));
     // Auto-generated occurrences (v-…) left over from an older repeat rule are dropped if the rule no longer lands on D (done ones stay as history; manual moves have non-v ids)
     const stale = i => !i.done && String(i.id).startsWith('v-') && tm[i.task].repeat?.days && !cal.occurs(tm[i.task].repeat, D);
+    // A completed project leaves the timeline from the day it was completed: only what was ticked off stays. Earlier days keep their history.
+    const shut = new Map(st.projects.filter(p => p.done).map(p => [p.id, p.doneAt ?? ''])), gone = pid => shut.has(pid) && D >= shut.get(pid);
     const stored = (st.days[D] ?? []).filter(i => tm[i.task] && !stale(i));
     const wd = cal.parse(D).getDay(), skip = st.skips[D] ?? [];
-    const virt = st.tasks.filter(t => cal.occurs(t.repeat, D) && !stored.some(i => i.task === t.id) && !skip.includes(t.id));
+    const virt = st.tasks.filter(t => cal.occurs(t.repeat, D) && !gone(t.project) && !stored.some(i => i.task === t.id) && !skip.includes(t.id));
     const meta = i => ({ ...i, dur: tm[i.task].dur, block: !!tm[i.task].block, title: tm[i.task].block ? (st.projects.find(p => p.id === tm[i.task].project)?.name ?? tm[i.task].title) : tm[i.task].title, project: tm[i.task].project, repeat: tm[i.task].repeat });
     let list = stored.map(meta);
+    list.filter(i => !i.done && gone(i.project)).forEach(i => (list = dayplan.removeKeep(list, i.id)));
     if (!virt.length) return list;
     // Place each occurrence at the time it was last scheduled on an earlier day
     const prior = Object.keys(st.days).filter(d => d < D).sort().reverse();
@@ -200,6 +203,15 @@ export const Schedule = Base => class Schedule extends Base {
     const name = window.prompt('New project name')?.trim(); if (!name) return;
     const p = { id: this.uid('p'), name, color: this.state.projects.length % (this.PAL.length - 1) };
     this.setState({ projects: [...this.state.projects, p] }, () => apply(p.id));
+  }
+  // Completing a project notes the day, which is when its open items leave the timeline (dayList); reopening brings them back.
+  flipDone(p) { const { doneAt, ...x } = p; return p.done ? { ...x, done: false } : { ...x, done: true, doneAt: cal.todayIso() }; }
+  // Projects completed before that day was noted: the day after the last tick in them, today at the latest.
+  datedDone({ projects, tasks, days }) {
+    if (!projects.some(p => p.done && !p.doneAt)) return projects;
+    const T = cal.todayIso(), of = Object.fromEntries(tasks.map(t => [t.id, t.project])), last = {};
+    Object.keys(days).sort().forEach(d => days[d].forEach(i => { if (i.done) last[of[i.task]] = d; }));
+    return projects.map(p => { if (!p.done || p.doneAt) return p; const d = last[p.id] ? cal.shift(last[p.id], 1) : T; return { ...p, doneAt: d < T ? d : T }; });
   }
   deleteProject(id) {
     const st = this.state, p = st.projects.find(x => x.id === id); if (!p) return;

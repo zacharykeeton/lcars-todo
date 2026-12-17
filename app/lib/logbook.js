@@ -2,21 +2,23 @@
 //
 // An entry is { id, day, min, code, text, pre?, who?, answer?, done?, doneAt?, task?, project?, asProj? }:
 //   day, min   when it was written (local date, minutes since midnight)
-//   code       'A', 'Q', 'I', one of the person's own codes, or '' for a plain reference note
+//   code       'A', 'Q', 'I', 'D', one of the person's own codes, or '' for a plain reference note
 //   pre        what was cut off the front to get the code ("A "), so that "A good meeting" can be put back together
 //   who        a question's "ask whom"; answer is what they said
 //   task       the task it was filed as; asProj: it became project `project` itself
 // Whether a filed entry is done is read from its task or project, never stored twice. done/doneAt on the entry are
 // for entries ticked without being filed, and for ones whose finished task has since been deleted.
 
-// todo: something to do (it is ticked, and waits under "To file"). The rest are notes.
+// todo: something to do (it is ticked, and waits under "To file"). The rest are notes. rule: drawn as a line across the
+// log with its text in the middle, to set off a meeting; it is never filed.
 export const BUILTIN = [
   { code: 'A', name: 'Action', plural: 'Actions', todo: true, color: '#FF9900' },
   { code: 'Q', name: 'Question', plural: 'Questions', todo: true, color: '#99CCFF' },
   { code: 'I', name: 'Idea', plural: 'Ideas', todo: false, color: '#FFCC99' },
+  { code: 'D', name: 'Divider', plural: 'Dividers', todo: false, rule: true, color: '#CC99CC' },
 ];
 export const NOTE = { code: '', name: 'Note', plural: 'Notes', todo: false, color: '#9999CC' };
-const OWN = ['#CC99CC', '#FF9966', '#CC6666'];
+const OWN = ['#FF9966', '#CC6666', '#CC99CC'];
 // Built-in codes plus the person's own (saved as [{ code, name, todo }]).
 export const codeList = own => [...BUILTIN, ...(own ?? []).map((c, i) => ({ ...c, plural: c.name, color: OWN[i % OWN.length] }))];
 export const codeOf = (code, own) => codeList(own).find(c => c.code === code) ?? (code ? { ...NOTE, code, name: code, plural: code } : NOTE);
@@ -30,7 +32,7 @@ export function parseLog(raw, own) {
     let m = s.match(new RegExp(`^${L}(?:\\s*[:,)]\\s*|\\.\\s+|\\s+[-–—]\\s*${bare})(?=\\S)`, 'i')); // "A. x" but not "A.M. x"
     if (!m) {
       const name = c.name.replace(/[^\w ]/g, '\\$&'), word = BUILTIN.some(b => b.code === c.code);
-      // A bare word only counts for the built-in three, and not where the sentence is plainly about the word itself.
+      // A bare word only counts for the built-in ones, and not where the sentence is plainly about the word itself.
       m = s.match(new RegExp(`^${name}(?:\\s*[:,]\\s*|\\.\\s+|\\s+[-–—]\\s*${word ? '|\\s+(?!(?:is|was|are|were|items?|of|from|about|on|that|for)\\b)' : ''})(?=\\S)`, 'i'));
     }
     if (m) return { code: c.code, text: s.slice(m[0].length), pre: m[0] };
